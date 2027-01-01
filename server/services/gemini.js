@@ -80,7 +80,12 @@ function normalizeAnalysisPayload(parsed) {
         status: VALID_STATUSES.includes(it.status) ? it.status : 'Unclear',
         quote: typeof it.quote === 'string' ? it.quote.trim() : null,
         note: typeof it.note === 'string' ? it.note.trim() : '',
-        vagueTerms: Array.isArray(it.vagueTerms) ? it.vagueTerms.map(String) : [],
+        vagueTerms: Array.isArray(it.vagueTerms)
+          ? it.vagueTerms
+              .map((v) => (typeof v === 'string' ? v : v?.phrase || v?.term || v?.word || ''))
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
       }));
   }
 
@@ -97,17 +102,37 @@ function normalizeAnalysisPayload(parsed) {
   }
 
   if (out.vagueTerms.length === 0) {
+    out.vagueTerms = [];
     const seen = new Set();
     for (const cat of CATEGORIES) {
       for (const it of out[cat]) {
         for (const phrase of it.vagueTerms || []) {
           const clean = String(phrase || '').trim();
-          if (clean && !seen.has(clean.toLowerCase())) {
+          if (clean && clean !== '[object Object]' && !seen.has(clean.toLowerCase())) {
             seen.add(clean.toLowerCase());
             out.vagueTerms.push({
               id: crypto.randomUUID(),
               phrase: clean,
               question: it.note || `What does "${clean}" mean in practice?`,
+              cleared: false,
+              answer: null,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // Also ensure any object-shaped vagueTerms from items are preserved with their own questions
+  if (out.vagueTerms.length === 0 && parsed) {
+    for (const cat of CATEGORIES) {
+      for (const it of Array.isArray(parsed[cat]) ? parsed[cat] : []) {
+        for (const v of Array.isArray(it?.vagueTerms) ? it.vagueTerms : []) {
+          if (v && typeof v === 'object' && typeof v.phrase === 'string' && v.phrase.trim()) {
+            out.vagueTerms.push({
+              id: crypto.randomUUID(),
+              phrase: v.phrase.trim(),
+              question: v.question || it.note || `What does "${v.phrase.trim()}" mean in practice?`,
               cleared: false,
               answer: null,
             });
@@ -163,6 +188,41 @@ function normalizeAnalysisPayload(parsed) {
         why: typeof q.why === 'string' ? q.why.trim() : '',
         choices: Array.isArray(q.choices) ? q.choices.map(String) : [],
       }));
+  }
+
+  if (out.questions.length === 0) {
+    let p = 1;
+    if (out.interpretations?.settlingQuestion) {
+      out.questions.push({
+        id: crypto.randomUUID(),
+        priority: p++,
+        question: out.interpretations.settlingQuestion,
+        why: 'Settles the main scope interpretation before building.',
+        choices: [out.interpretations.optionA?.title, out.interpretations.optionB?.title].filter(Boolean),
+      });
+    }
+    for (const v of out.vagueTerms) {
+      out.questions.push({
+        id: crypto.randomUUID(),
+        priority: p++,
+        question: v.question,
+        why: `Clarifies "${v.phrase}".`,
+        choices: [],
+      });
+    }
+    for (const cat of CATEGORIES) {
+      for (const it of out[cat]) {
+        if (it.status === 'Missing') {
+          out.questions.push({
+            id: crypto.randomUUID(),
+            priority: p++,
+            question: `Could you confirm ${it.title.toLowerCase()}?`,
+            why: it.note || 'Missing from initial request.',
+            choices: [],
+          });
+        }
+      }
+    }
   }
 
   return out;
