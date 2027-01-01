@@ -3,6 +3,29 @@ import { escapeHtml } from './api.js';
 export const SAMPLE_REQUEST =
   'Build a modern, simple bakery website ASAP. Show our menu and let customers order online. No payments needed. Keep it cheap.';
 
+export const SAMPLE_REQUESTS = [
+  {
+    id: 'bakery',
+    label: 'Bakery Website',
+    text: SAMPLE_REQUEST,
+  },
+  {
+    id: 'fitness',
+    label: 'Fitness Studio',
+    text: 'Need a high-converting landing page for my personal training studio by next month. Include class schedules, trainer bios, and a booking form. No blog or member login needed. Make it look premium on mobile.',
+  },
+  {
+    id: 'dental',
+    label: 'Dental Clinic',
+    text: "Our dental clinic site is outdated. Redesign it fast before our anniversary event. Patients should book appointments online and see insurance info. We'll send photos later maybe. Budget is tight.",
+  },
+  {
+    id: 'saas',
+    label: 'SaaS Waitlist',
+    text: 'Build a clean SaaS waitlist site with pricing tiers, FAQ, and an email signup form connected to our CRM. No checkout or free trial flow yet. Launch in 3 weeks.',
+  },
+];
+
 const STAGES = ['Brief approved', 'Design', 'Build', 'Testing', 'Delivered'];
 
 export function renderHeader(state) {
@@ -290,8 +313,11 @@ export function renderPaste(state) {
 
         <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-2">
           <div class="flex flex-wrap items-center gap-gutter-sm">
-            <button type="button" id="btn-use-sample" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-2 text-label-md hover:bg-surface-container-highest">Use Sample</button>
-            <button type="button" id="btn-clear-request" class="rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant px-4 py-2 text-label-md hover:text-on-surface">Clear</button>
+            ${SAMPLE_REQUESTS.map(
+              (s) =>
+                `<button type="button" data-sample-id="${escapeHtml(s.id)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3.5 py-1.5 text-label-md hover:border-primary/60 hover:bg-surface-container-highest">Sample: ${escapeHtml(s.label)}</button>`
+            ).join('')}
+            <button type="button" id="btn-clear-request" class="rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant px-4 py-1.5 text-label-md hover:text-on-surface">Clear</button>
           </div>
           <button type="button" id="btn-analyse-request" ${loading ? 'disabled' : ''} class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-2.5 text-label-lg hover:opacity-90 disabled:opacity-60">
             <span class="material-symbols-outlined text-title-md">${loading ? 'hourglass_top' : 'auto_awesome'}</span>

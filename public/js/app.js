@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import {
   SAMPLE_REQUEST,
+  SAMPLE_REQUESTS,
   renderBrief,
   renderBuilderProgress,
   renderClientProgress,
@@ -195,9 +196,14 @@ function bindViewEvents() {
       if (charCount) charCount.textContent = `${state.draftRequest.length} / 20000`;
     });
   }
-  document.getElementById('btn-use-sample')?.addEventListener('click', () => {
-    state.draftRequest = SAMPLE_REQUEST;
-    render();
+  appEl.querySelectorAll('[data-sample-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sample = SAMPLE_REQUESTS.find((s) => s.id === btn.dataset.sampleId);
+      if (sample) {
+        state.draftRequest = sample.text;
+        render();
+      }
+    });
   });
   document.getElementById('btn-clear-request')?.addEventListener('click', () => {
     state.draftRequest = '';
