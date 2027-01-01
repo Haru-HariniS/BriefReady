@@ -385,7 +385,7 @@ function renderReviewSubNav(state) {
     ...(analysis.constraints || []),
     ...(analysis.dates || []),
     ...(analysis.responsibilities || []),
-  ];
+  ].filter((i) => !i.rejected);
   const confirmedCount = allItems.filter((i) => i.status === 'Confirmed').length;
   const unclearCount = allItems.filter((i) => i.status === 'Unclear' || i.status === 'not confirmed').length;
   const missingCount = allItems.filter((i) => i.status === 'Missing').length;
@@ -445,6 +445,9 @@ function highlightOriginalHtml(originalText, highlightedSentence, vagueTerms) {
 }
 
 function statusBadgeHtml(item) {
+  if (item.rejected) {
+    return `<span class="inline-flex items-center gap-1 rounded-full bg-missing-container text-on-missing-container border border-missing/40 px-2.5 py-0.5 text-label-sm"><span class="material-symbols-outlined text-label-md">block</span><span>Rejected</span></span>`;
+  }
   if (item.builderAdded || item.status === 'not confirmed') {
     return `<span class="inline-flex items-center gap-1 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary/40 px-2.5 py-0.5 text-label-sm">Added by builder, not confirmed</span>`;
   }
@@ -568,9 +571,17 @@ export function renderReview(state) {
                       }
                       ${item.note ? `<p class="text-body-md text-on-surface-variant">${escapeHtml(item.note)}</p>` : ''}
                       <div class="flex flex-wrap items-center gap-gutter-sm pt-2 border-t border-outline-variant">
-                        <button type="button" data-item-action="accept" data-item-id="${escapeHtml(item.id)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3 py-1 text-label-md hover:border-confirmed">Accept</button>
-                        <button type="button" data-item-action="edit" data-item-id="${escapeHtml(item.id)}" data-item-title="${escapeHtml(item.title)}" class="rounded-full bg-surface-container-high text-on-surface-variant px-3 py-1 text-label-md hover:text-on-surface">Edit</button>
-                        <button type="button" data-item-action="reject" data-item-id="${escapeHtml(item.id)}" class="rounded-full bg-surface-container-high text-on-surface-variant px-3 py-1 text-label-md hover:text-missing">Reject</button>
+                        <button type="button" data-item-action="accept" data-item-id="${escapeHtml(item.id)}" class="rounded-full px-3 py-1 text-label-md border ${
+                        item.accepted
+                          ? 'bg-confirmed text-on-confirmed border-confirmed font-semibold'
+                          : 'bg-surface-container-high text-on-surface border-outline-variant hover:border-confirmed'
+                      }">${item.accepted ? 'Accepted' : 'Accept'}</button>
+                        <button type="button" data-item-action="edit" data-item-id="${escapeHtml(item.id)}" data-item-title="${escapeHtml(item.title)}" class="rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant px-3 py-1 text-label-md hover:text-on-surface">Edit</button>
+                        <button type="button" data-item-action="reject" data-item-id="${escapeHtml(item.id)}" class="rounded-full px-3 py-1 text-label-md border ${
+                        item.rejected
+                          ? 'bg-missing text-on-missing border-missing font-semibold'
+                          : 'bg-surface-container-high text-on-surface-variant border-outline-variant hover:text-missing'
+                      }">${item.rejected ? 'Rejected' : 'Reject'}</button>
                       </div>
                     </article>`
                     )
@@ -1032,8 +1043,8 @@ export function renderReplyLoop(state) {
                             </div>
                           </div>
                           <div class="flex items-center gap-gutter-sm">
-                            <button type="button" data-reply-decide="approved" data-change-id="${escapeHtml(c.id)}" class="rounded-full ${dec === 'approved' ? 'bg-confirmed text-on-confirmed' : 'bg-primary text-on-primary'} px-4 py-1.5 text-label-md">Approve</button>
-                            <button type="button" data-reply-decide="rejected" data-change-id="${escapeHtml(c.id)}" class="rounded-full ${dec === 'rejected' ? 'bg-missing text-on-missing' : 'bg-surface-container-high text-on-surface-variant border border-outline-variant'} px-4 py-1.5 text-label-md">Reject</button>
+                            <button type="button" data-reply-decide="approved" data-change-id="${escapeHtml(c.id)}" class="rounded-full ${dec === 'approved' ? 'bg-confirmed text-on-confirmed font-semibold' : 'bg-primary text-on-primary'} px-4 py-1.5 text-label-md">${dec === 'approved' ? 'Approved' : 'Approve'}</button>
+                            <button type="button" data-reply-decide="rejected" data-change-id="${escapeHtml(c.id)}" class="rounded-full ${dec === 'rejected' ? 'bg-missing text-on-missing font-semibold' : 'bg-surface-container-high text-on-surface-variant border border-outline-variant'} px-4 py-1.5 text-label-md">${dec === 'rejected' ? 'Rejected' : 'Reject'}</button>
                           </div>
                         </article>`;
                         })

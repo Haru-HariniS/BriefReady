@@ -272,10 +272,14 @@ function bindViewEvents() {
       e.stopPropagation();
       const action = btn.dataset.itemAction;
       const itemId = btn.dataset.itemId;
-      await ensureUnlocked(async () => {
+      btn.disabled = true;
+      try {
         if (action === 'edit') {
           const nextTitle = prompt('Edit item title:', btn.dataset.itemTitle || '');
-          if (!nextTitle || !nextTitle.trim()) return;
+          if (!nextTitle || !nextTitle.trim()) {
+            btn.disabled = false;
+            return;
+          }
           const res = await api.updateItem(state.currentProject.id, itemId, {
             action: 'edit',
             title: nextTitle.trim(),
@@ -287,7 +291,10 @@ function bindViewEvents() {
           state.currentProject = res.project;
           render();
         }
-      });
+      } catch (err) {
+        btn.disabled = false;
+        alert(err.message || 'Failed to update item.');
+      }
     });
   });
 
