@@ -29,15 +29,16 @@ export function getVisitorId() {
 }
 
 async function request(url, options = {}) {
+  const { headers: customHeaders = {}, ...restOptions } = options;
   const res = await fetch(url, {
     credentials: 'same-origin',
     cache: 'no-store',
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
       'X-Visitor-Id': getVisitorId(),
-      ...(options.headers || {}),
+      ...customHeaders,
     },
-    ...options,
   });
 
   const data = await res.json().catch(() => ({}));
