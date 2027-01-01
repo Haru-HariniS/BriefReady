@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="en" class="bg-surface"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BriefReady — Turn Vague Requests Into a Brief You Can Trust</title>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('has-entrance');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFB689',
+        'on-primary': '#311300',
+        'primary-container': '#FF8C37',
+        'on-primary-container': '#240D00',
+        'secondary': '#E2C3AE',
+        'on-secondary': '#2E1C10',
+        'secondary-container': '#262B3B',
+        'on-secondary-container': '#E8EBF2',
+        'tertiary': '#6ED2FF',
+        'on-tertiary': '#003547',
+        'tertiary-container': '#0B2938',
+        'on-tertiary-container': '#BFE8FF',
+        'confirmed': '#34D399',
+        'on-confirmed': '#052E1E',
+        'confirmed-container': '#0C291E',
+        'on-confirmed-container': '#A7F3D0',
+        'unclear': '#FBBF24',
+        'on-unclear': '#331F00',
+        'unclear-container': '#2B1E08',
+        'on-unclear-container': '#FDE68A',
+        'missing': '#FB7185',
+        'on-missing': '#3B0612',
+        'missing-container': '#2E0E17',
+        'on-missing-container': '#FECDD3',
+        'error': '#FB7185',
+        'on-error': '#3B0612',
+        'error-container': '#2E0E17',
+        'on-error-container': '#FECDD3',
+        'background': '#090A0F',
+        'on-background': '#F4F5F7',
+        'surface': '#090A0F',
+        'surface-dim': '#050608',
+        'surface-bright': '#1D202B',
+        'surface-container-lowest': '#0D0F16',
+        'surface-container-low': '#12151E',
+        'surface-container': '#171B26',
+        'surface-container-high': '#1E2230',
+        'surface-container-highest': '#262B3B',
+        'on-surface': '#F4F5F7',
+        'surface-variant': '#262B3B',
+        'on-surface-variant': '#A8B0C2',
+        'outline': '#5E667A',
+        'outline-variant': '#262B3B',
+        'inverse-surface': '#F4F5F7',
+        'inverse-on-surface': '#12151E',
+        'inverse-primary': '#984800',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '350ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    /* Starfield & Solar Eclipse Atmosphere (pure transform/opacity, zero layout shift) */
+    .starfield {
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 42%, rgba(255,182,137,0.45) 50%, transparent 100%),
+        radial-gradient(1px 1px at 46% 14%, rgba(255,255,255,0.4) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 68% 28%, rgba(255,255,255,0.5) 50%, transparent 100%),
+        radial-gradient(1px 1px at 84% 16%, rgba(255,182,137,0.5) 50%, transparent 100%),
+        radial-gradient(1px 1px at 91% 52%, rgba(255,255,255,0.35) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 18% 72%, rgba(255,255,255,0.35) 50%, transparent 100%),
+        radial-gradient(1px 1px at 76% 64%, rgba(255,182,137,0.4) 50%, transparent 100%);
+      animation: starDrift 18s ease-in-out infinite alternate;
+    }
+
+    .eclipse-corona {
+      background: radial-gradient(ellipse 68% 58% at 50% 100%, rgba(255, 140, 55, 0.55) 0%, rgba(255, 107, 26, 0.22) 38%, rgba(9, 10, 15, 0) 72%);
+      animation: coronaPulse 8s ease-in-out infinite alternate;
+    }
+
+    .eclipse-ring {
+      box-shadow:
+        0 -4px 48px rgba(255, 140, 55, 0.65),
+        0 -1px 14px rgba(255, 182, 137, 0.9),
+        inset 0 2px 20px rgba(255, 140, 55, 0.35);
+    }
+
+    @keyframes starDrift {
+      0% { transform: translateY(0px); opacity: 0.7; }
+      100% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    @keyframes coronaPulse {
+      0% { transform: scale(1); opacity: 0.82; }
+      100% { transform: scale(1.04); opacity: 1; }
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .has-entrance [data-reveal] {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: revealUp 0.6s cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+    .has-entrance [data-reveal="1"] { animation-delay: 60ms; }
+    .has-entrance [data-reveal="2"] { animation-delay: 140ms; }
+    .has-entrance [data-reveal="3"] { animation-delay: 220ms; }
+    .has-entrance [data-reveal="4"] { animation-delay: 300ms; }
+
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .starfield, .eclipse-corona, .marquee-track, .has-entrance [data-reveal] {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="relative z-20 w-full border-b border-outline-variant/60 bg-surface/90">
+      <div class="max-w-6xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="LandingPage.html" class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1">
+          <span class="w-6 h-6 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+          <span class="font-headline text-title-md tracking-tight" data-design-text-token="title-md">BriefReady</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#how-it-works" class="text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-1">How it works</a>
+          <a href="#features" class="text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-1">Features</a>
+          <a href="../client-progress/ClientProgress.html" class="text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-1">Progress</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="../paste-request/PasteRequest.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <span data-design-text-token="label-lg">Start Brief</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section with Solar Eclipse & Starfield -->
+    <main class="flex-1">
+      <section class="relative pt-16 pb-48 md:pt-24 md:pb-56 px-gutter-lg overflow-hidden">
+        <!-- Starfield & Eclipse Horizon -->
+        <div class="starfield absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="eclipse-corona absolute inset-x-0 bottom-0 h-80 pointer-events-none" aria-hidden="true"></div>
+        <div class="eclipse-ring absolute left-1/2 -translate-x-1/2 -bottom-[520px] w-[1040px] h-[640px] rounded-full bg-surface-dim border-t border-primary-container/80 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center gap-gutter-lg">
+          <!-- Badge -->
+          <div data-reveal="1" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low border border-primary-container/40 px-4 py-1.5">
+            <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+            <span class="text-label-md text-on-surface" data-design-text-token="label-md">Never guess what the client meant</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 data-reveal="2" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance max-w-3xl" data-design-text-token="display-lg">
+            Turn Vague Requests Into a Brief You Can Trust
+          </h1>
+
+          <!-- Subtext -->
+          <p data-reveal="3" class="text-body-lg text-on-surface-variant text-pretty max-w-xl" data-design-text-token="body-lg">
+            Paste a client&#39;s message. BriefReady shows what&#39;s confirmed, unclear or missing, and what to ask next.
+          </p>
+
+          <!-- CTAs -->
+          <div data-reveal="4" class="flex flex-wrap items-center justify-center gap-gutter-md pt-2">
+            <a href="../paste-request/PasteRequest.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Analyse a Request</span>
+            </a>
+
+            <a href="../review/Review.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-6 py-3 text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Try a Sample</span>
+            </a>
+          </div>
+
+          <!-- Scrolling Capability Strip -->
+          <div class="w-full max-w-4xl mt-8 marquee-wrapper overflow-hidden relative">
+            <div class="marquee-track gap-gutter-md">
+              <!-- Set 1 -->
+              <div class="flex items-center gap-gutter-md pr-gutter-md">
+                <a href="../review/Review.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">verified</span>
+                  <span>Quote-Lock Verifier</span>
+                </a>
+                <a href="../client-reply-loop/ClientReplyLoop.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">sync</span>
+                  <span>Client Reply Loop</span>
+                </a>
+                <a href="../scope-radar/ScopeRadar.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">radar</span>
+                  <span>Scope Radar</span>
+                </a>
+                <a href="../fog-map/FogMap.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">blur_on</span>
+                  <span>Fog Map</span>
+                </a>
+                <a href="../two-builders/TwoBuilders.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">compare</span>
+                  <span>Two Builders View</span>
+                </a>
+                <a href="../brief-checklist/BriefChecklist.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">checklist</span>
+                  <span>Done-or-Not Checklist</span>
+                </a>
+                <a href="../question-composer/QuestionComposer.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">forum</span>
+                  <span>Question Composer</span>
+                </a>
+                <a href="../client-progress/ClientProgress.html" class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">timeline</span>
+                  <span>Client Progress View</span>
+                </a>
+              </div>
+              <!-- Set 2 (duplicate for seamless loop) -->
+              <div class="flex items-center gap-gutter-md pr-gutter-md" aria-hidden="true">
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">verified</span>
+                  <span>Quote-Lock Verifier</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">sync</span>
+                  <span>Client Reply Loop</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">radar</span>
+                  <span>Scope Radar</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">blur_on</span>
+                  <span>Fog Map</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">compare</span>
+                  <span>Two Builders View</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">checklist</span>
+                  <span>Done-or-Not Checklist</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">forum</span>
+                  <span>Question Composer</span>
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-surface-container-low/90 border border-outline-variant px-4 py-2 text-label-md text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">timeline</span>
+                  <span>Client Progress View</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how-it-works" class="border-t border-outline-variant bg-surface-container-lowest py-section px-gutter-lg">
+        <div class="max-w-6xl mx-auto flex flex-col gap-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">How it works</h2>
+            <p class="text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Five deliberate steps from a messy client message to calm, accountable delivery.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
+            <a href="../paste-request/PasteRequest.html" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">content_paste</span>
+              <h3 class="text-title-md text-on-surface" data-design-text-token="title-md">1. Paste</h3>
+              <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">Drop in the raw email, DM, or call notes—personal data scrubbed first.</p>
+            </a>
+
+            <a href="../review/Review.html" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">fact_check</span>
+              <h3 class="text-title-md text-on-surface" data-design-text-token="title-md">2. Review</h3>
+              <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">Inspect every claim locked to its exact quote, plus fogged ambiguities.</p>
+            </a>
+
+            <a href="../question-composer/QuestionComposer.html" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">forum</span>
+              <h3 class="text-title-md text-on-surface" data-design-text-token="title-md">3. Ask</h3>
+              <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">Send ranked, low-friction questions via WhatsApp, Email, or Call Notes.</p>
+            </a>
+
+            <a href="../client-reply-loop/ClientReplyLoop.html" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">sync</span>
+              <h3 class="text-title-md text-on-surface" data-design-text-token="title-md">4. Update</h3>
+              <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">Paste the client&#39;s reply, review before-and-after diffs, and approve updates.</p>
+            </a>
+
+            <a href="../builder-progress/BuilderProgressUpdate.html" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">timeline</span>
+              <h3 class="text-title-md text-on-surface" data-design-text-token="title-md">5. Track</h3>
+              <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">Share a calm, view-only progress link with clear stages and next update dates.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section id="features" class="border-t border-outline-variant bg-surface py-section px-gutter-lg">
+        <div class="max-w-6xl mx-auto flex flex-col gap-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Built to stop scope creep before it starts</h2>
+            <p class="text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Every requirement is traced back to the client&#39;s own words—so nothing is assumed.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <article class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="text-headline-sm text-on-surface" data-design-text-token="headline-sm">Quote-Lock &amp; Fog Map</h3>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-confirmed-container text-on-confirmed-container px-3 py-1 text-label-sm">Zero guesswork</span>
+                </div>
+                <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Click any extracted requirement to highlight the exact sentence in the original message. Unverified inferences are flagged for human check, and vague phrases stay visibly fogged until answered.
+                </p>
+              </div>
+              <a href="../fog-map/FogMap.html" class="inline-flex items-center gap-1.5 text-label-lg text-primary hover:underline">
+                <span>Inspect Fog Map</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <article class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="text-headline-sm text-on-surface" data-design-text-token="headline-sm">Scope Radar &amp; Two Builders</h3>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-unclear-container text-on-unclear-container px-3 py-1 text-label-sm">Catches clashes</span>
+                </div>
+                <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Spot clashing constraints—like &#34;keep it cheap&#34; alongside &#34;online ordering&#34;—and compare two valid interpretations side by side with the single question that settles the difference.
+                </p>
+              </div>
+              <a href="../scope-radar/ScopeRadar.html" class="inline-flex items-center gap-1.5 text-label-lg text-primary hover:underline">
+                <span>Open Scope Radar</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-lg">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+          <span class="text-label-lg text-on-surface">BriefReady</span>
+          <span class="text-body-md text-on-surface-variant">— Honest briefs for freelancers &amp; small teams.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg text-label-md text-on-surface-variant">
+          <a href="../paste-request/PasteRequest.html" class="hover:text-on-surface">Paste Request</a>
+          <a href="../brief-checklist/BriefChecklist.html" class="hover:text-on-surface">Brief &amp; Checklist</a>
+          <a href="../builder-progress/BuilderProgressUpdate.html" class="hover:text-on-surface">Builder Update</a>
+          <a href="../client-progress/ClientProgress.html" class="hover:text-on-surface">Client Progress</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:#05060a"></canvas>
+<script>
+const c = document.getElementById('bg'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h, stars;
+function size() {
+  w = c.width = innerWidth;
+  h = c.height = innerHeight;
+  stars = Array.from({length: w < 600 ? 70 : 160}, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: Math.random() * 1.4 + 0.3, s: Math.random() * 0.25 + 0.05
+  }));
+}
+function draw(t) {
+  x.clearRect(0, 0, w, h);
+  x.fillStyle = '#fff';
+  for (const p of stars) {
+    if (!still) p.y = (p.y - p.s + h) % h;
+    x.globalAlpha = 0.4 + 0.4 * Math.sin(t / 900 + p.x);
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  const R = Math.max(w * 0.45, 320), cy = h * 0.72 + R;
+  const glow = 40 + (still ? 0 : 20 * Math.sin(t / 1200));
+  x.save();
+  x.shadowColor = '#ff7a18'; x.shadowBlur = glow;
+  x.strokeStyle = '#ffb45c'; x.lineWidth = 4;
+  x.fillStyle = '#05060a';
+  x.beginPath(); x.arc(w / 2, cy, R, 0, 7);
+  x.fill(); x.stroke(); x.stroke();
+  x.restore();
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('resize', () => { size(); if (still) draw(0); });
+size(); requestAnimationFrame(draw);
+</script>
+
+
+</body></html>

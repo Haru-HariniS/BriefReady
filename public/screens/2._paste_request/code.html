@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="en" class="bg-surface"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paste Request — BriefReady</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFB689',
+        'on-primary': '#311300',
+        'primary-container': '#FF8C37',
+        'on-primary-container': '#240D00',
+        'secondary': '#E2C3AE',
+        'on-secondary': '#2E1C10',
+        'secondary-container': '#262B3B',
+        'on-secondary-container': '#E8EBF2',
+        'tertiary': '#6ED2FF',
+        'on-tertiary': '#003547',
+        'tertiary-container': '#0B2938',
+        'on-tertiary-container': '#BFE8FF',
+        'confirmed': '#34D399',
+        'on-confirmed': '#052E1E',
+        'confirmed-container': '#0C291E',
+        'on-confirmed-container': '#A7F3D0',
+        'unclear': '#FBBF24',
+        'on-unclear': '#331F00',
+        'unclear-container': '#2B1E08',
+        'on-unclear-container': '#FDE68A',
+        'missing': '#FB7185',
+        'on-missing': '#3B0612',
+        'missing-container': '#2E0E17',
+        'on-missing-container': '#FECDD3',
+        'error': '#FB7185',
+        'on-error': '#3B0612',
+        'error-container': '#2E0E17',
+        'on-error-container': '#FECDD3',
+        'background': '#090A0F',
+        'on-background': '#F4F5F7',
+        'surface': '#090A0F',
+        'surface-dim': '#050608',
+        'surface-bright': '#1D202B',
+        'surface-container-lowest': '#0D0F16',
+        'surface-container-low': '#12151E',
+        'surface-container': '#171B26',
+        'surface-container-high': '#1E2230',
+        'surface-container-highest': '#262B3B',
+        'on-surface': '#F4F5F7',
+        'surface-variant': '#262B3B',
+        'on-surface-variant': '#A8B0C2',
+        'outline': '#5E667A',
+        'outline-variant': '#262B3B',
+        'inverse-surface': '#F4F5F7',
+        'inverse-on-surface': '#12151E',
+        'inverse-primary': '#984800',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '350ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-transparent text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../landing/LandingPage.html" class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1">
+          <span class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+          <span class="font-headline text-title-md" data-design-text-token="title-md">BriefReady</span>
+        </a>
+
+        <nav aria-label="Workspace" class="hidden lg:flex items-center gap-gutter-sm">
+          <a href="../paste-request/PasteRequest.html" aria-current="page" class="rounded-full bg-surface-container-high text-on-surface px-4 py-1.5 text-label-lg">Paste</a>
+          <a href="../review/Review.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Review</a>
+          <a href="../brief-checklist/BriefChecklist.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Brief</a>
+          <a href="../question-composer/QuestionComposer.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Questions</a>
+          <a href="../client-reply-loop/ClientReplyLoop.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Reply Loop</a>
+          <a href="../builder-progress/BuilderProgressUpdate.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Progress</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../client-progress/ClientProgress.html" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-1.5 text-label-md hover:bg-surface-container-highest">Client View</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Page Heading + State Preview Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Paste a client request</h1>
+          <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">BriefReady extracts only what is stated and flags what is vague or missing.</p>
+        </div>
+
+        <div class="inline-flex items-center gap-1 rounded-full bg-surface-container p-1 border border-outline-variant self-start" role="group" aria-label="View state">
+          <button type="button" onclick="setState(&#39;ready&#39;)" id="btn-state-ready" class="rounded-full bg-primary text-on-primary px-3 py-1 text-label-md">Ready</button>
+          <button type="button" onclick="setState(&#39;loading&#39;)" id="btn-state-loading" class="rounded-full text-on-surface-variant hover:text-on-surface px-3 py-1 text-label-md">Loading</button>
+          <button type="button" onclick="setState(&#39;empty&#39;)" id="btn-state-empty" class="rounded-full text-on-surface-variant hover:text-on-surface px-3 py-1 text-label-md">Empty</button>
+          <button type="button" onclick="setState(&#39;error&#39;)" id="btn-state-error" class="rounded-full text-on-surface-variant hover:text-on-surface px-3 py-1 text-label-md">Error</button>
+        </div>
+      </div>
+
+      <!-- Privacy Reminder Banner -->
+      <div class="rounded-lg bg-unclear-container border border-unclear/30 px-gutter-lg py-gutter-md flex items-start gap-gutter-md" role="note">
+        <span class="material-symbols-outlined text-unclear text-headline-sm shrink-0 mt-0.5" aria-hidden="true">shield_person</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="text-label-lg text-on-unclear-container" data-design-text-token="label-lg">Remove personal data before pasting</p>
+          <p class="text-body-md text-on-unclear-container/90" data-design-text-token="body-md">Strip client names, email addresses, phone numbers, and street addresses so the brief stays clean and private.</p>
+        </div>
+      </div>
+
+      <!-- Error State Alert -->
+      <div id="state-error-banner" hidden class="rounded-lg bg-missing-container border border-missing/40 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md" role="alert">
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-missing text-headline-sm shrink-0" aria-hidden="true">error</span>
+          <div>
+            <p class="text-label-lg text-on-missing-container">Cannot analyse an empty message</p>
+            <p class="text-body-md text-on-missing-container/90">Paste a client message or click &#34;Use sample&#34; to try the bakery brief.</p>
+          </div>
+        </div>
+        <button type="button" onclick="useSample()" class="rounded-full bg-missing text-on-missing px-4 py-1.5 text-label-md shrink-0">Use sample</button>
+      </div>
+
+      <!-- Main Input Card -->
+      <section id="panel-ready" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <label for="client-request-input" class="flex items-center justify-between gap-gutter-sm">
+          <span class="text-title-md text-on-surface" data-design-text-token="title-md">Client message</span>
+          <span id="char-count" class="text-label-md text-on-surface-variant font-mono tabular-nums">126 characters</span>
+        </label>
+
+        <textarea id="client-request-input" rows="8" placeholder="Paste the client&#39;s email, WhatsApp message, or call summary here..." class="w-full rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant p-gutter-md text-body-lg font-body focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none">Build a modern, simple bakery website ASAP. Show our menu and let customers order online. No payments needed. Keep it cheap.</textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-2">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- COMPONENT: button-primary -->
+            <button type="button" onclick="analyseRequest()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-2.5 text-label-lg hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Analyse</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button type="button" onclick="useSample()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-5 py-2.5 text-label-lg hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg">Use sample</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="clearInput()" class="text-label-md text-on-surface-variant hover:text-on-surface px-2 py-1">Clear text</button>
+        </div>
+      </section>
+
+      <!-- Loading Skeleton State -->
+      <section id="panel-loading" hidden class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md" aria-busy="true" aria-label="Analysing request">
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-primary animate-spin" aria-hidden="true">progress_activity</span>
+          <p class="text-title-md text-on-surface">Locking quotes and scanning for vague wording...</p>
+        </div>
+        <div class="space-y-3">
+          <div class="h-4 w-3/4 rounded-sm bg-surface-container-highest animate-pulse"></div>
+          <div class="h-4 w-full rounded-sm bg-surface-container-highest animate-pulse"></div>
+          <div class="h-4 w-5/6 rounded-sm bg-surface-container-highest animate-pulse"></div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="panel-empty" hidden class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-on-surface-variant text-headline-lg" aria-hidden="true">inbox</span>
+        <div class="max-w-md flex flex-col gap-gutter-xs">
+          <h2 class="text-title-md text-on-surface">No request pasted yet</h2>
+          <p class="text-body-md text-on-surface-variant">Paste any raw client message above, or load the sample bakery request to see how BriefReady separates facts from assumptions.</p>
+        </div>
+        <button type="button" onclick="useSample()" class="rounded-full bg-primary text-on-primary px-5 py-2 text-label-lg">Use sample</button>
+      </section>
+
+      <!-- Analysis Complete State -->
+      <section id="panel-done" hidden class="rounded-lg bg-confirmed-container/30 border border-confirmed/40 p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md" role="status">
+        <div class="flex items-start gap-gutter-md">
+          <span class="material-symbols-outlined text-confirmed shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="text-title-md text-on-surface">Request analysed — 4 confirmed facts, 4 vague phrases flagged</h2>
+            <p class="text-body-md text-on-surface-variant">Quotes are locked to the original text. Open the Review screen to clear fog and resolve conflicts.</p>
+          </div>
+        </div>
+        <a href="../review/Review.html" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span>Open Review</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const SAMPLE_TEXT = "Build a modern, simple bakery website ASAP. Show our menu and let customers order online. No payments needed. Keep it cheap.";
+    const textarea = document.getElementById('client-request-input');
+    const charCount = document.getElementById('char-count');
+
+    function updateCount() {
+      charCount.textContent = textarea.value.length + ' characters';
+    }
+    textarea.addEventListener('input', updateCount);
+
+    function setState(state) {
+      const ready = document.getElementById('panel-ready');
+      const loading = document.getElementById('panel-loading');
+      const empty = document.getElementById('panel-empty');
+      const done = document.getElementById('panel-done');
+      const err = document.getElementById('state-error-banner');
+
+      ready.hidden = (state === 'loading' || state === 'empty');
+      loading.hidden = (state !== 'loading');
+      empty.hidden = (state !== 'empty');
+      done.hidden = (state !== 'done');
+      err.hidden = (state !== 'error');
+
+      ['ready', 'loading', 'empty', 'error'].forEach(s => {
+        const b = document.getElementById('btn-state-' + s);
+        if (s === state) {
+          b.className = 'rounded-full bg-primary text-on-primary px-3 py-1 text-label-md';
+        } else {
+          b.className = 'rounded-full text-on-surface-variant hover:text-on-surface px-3 py-1 text-label-md';
+        }
+      });
+    }
+
+    function useSample() {
+      textarea.value = SAMPLE_TEXT;
+      updateCount();
+      setState('ready');
+    }
+
+    function clearInput() {
+      textarea.value = '';
+      updateCount();
+      setState('empty');
+    }
+
+    function analyseRequest() {
+      if (!textarea.value.trim()) {
+        setState('error');
+        return;
+      }
+      setState('loading');
+      setTimeout(() => {
+        setState('done');
+      }, 450);
+    }
+  </script>
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:#05060a;opacity:0.4"></canvas>
+<script>
+const c = document.getElementById('bg'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h, stars;
+function size() {
+  w = c.width = innerWidth;
+  h = c.height = innerHeight;
+  stars = Array.from({length: w < 600 ? 70 : 160}, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: Math.random() * 1.4 + 0.3, s: Math.random() * 0.25 + 0.05
+  }));
+}
+function draw(t) {
+  x.clearRect(0, 0, w, h);
+  x.fillStyle = '#fff';
+  for (const p of stars) {
+    if (!still) p.y = (p.y - p.s + h) % h;
+    x.globalAlpha = 0.4 + 0.4 * Math.sin(t / 900 + p.x);
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  const R = Math.max(w * 0.45, 320), cy = h * 0.72 + R;
+  const glow = 40 + (still ? 0 : 20 * Math.sin(t / 1200));
+  x.save();
+  x.shadowColor = '#ff7a18'; x.shadowBlur = glow;
+  x.strokeStyle = '#ffb45c'; x.lineWidth = 4;
+  x.fillStyle = '#05060a';
+  x.beginPath(); x.arc(w / 2, cy, R, 0, 7);
+  x.fill(); x.stroke(); x.stroke();
+  x.restore();
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('resize', () => { size(); if (still) draw(0); });
+size(); requestAnimationFrame(draw);
+</script>
+
+
+</body></html>

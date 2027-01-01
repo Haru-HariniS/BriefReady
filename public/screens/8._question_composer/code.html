@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en" class="bg-surface"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Question Composer — BriefReady</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFB689',
+        'on-primary': '#311300',
+        'primary-container': '#FF8C37',
+        'on-primary-container': '#240D00',
+        'secondary': '#E2C3AE',
+        'on-secondary': '#2E1C10',
+        'secondary-container': '#262B3B',
+        'on-secondary-container': '#E8EBF2',
+        'tertiary': '#6ED2FF',
+        'on-tertiary': '#003547',
+        'tertiary-container': '#0B2938',
+        'on-tertiary-container': '#BFE8FF',
+        'confirmed': '#34D399',
+        'on-confirmed': '#052E1E',
+        'confirmed-container': '#0C291E',
+        'on-confirmed-container': '#A7F3D0',
+        'unclear': '#FBBF24',
+        'on-unclear': '#331F00',
+        'unclear-container': '#2B1E08',
+        'on-unclear-container': '#FDE68A',
+        'missing': '#FB7185',
+        'on-missing': '#3B0612',
+        'missing-container': '#2E0E17',
+        'on-missing-container': '#FECDD3',
+        'error': '#FB7185',
+        'on-error': '#3B0612',
+        'error-container': '#2E0E17',
+        'on-error-container': '#FECDD3',
+        'background': '#090A0F',
+        'on-background': '#F4F5F7',
+        'surface': '#090A0F',
+        'surface-dim': '#050608',
+        'surface-bright': '#1D202B',
+        'surface-container-lowest': '#0D0F16',
+        'surface-container-low': '#12151E',
+        'surface-container': '#171B26',
+        'surface-container-high': '#1E2230',
+        'surface-container-highest': '#262B3B',
+        'on-surface': '#F4F5F7',
+        'surface-variant': '#262B3B',
+        'on-surface-variant': '#A8B0C2',
+        'outline': '#5E667A',
+        'outline-variant': '#262B3B',
+        'inverse-surface': '#F4F5F7',
+        'inverse-on-surface': '#12151E',
+        'inverse-primary': '#984800',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '350ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-transparent text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../landing/LandingPage.html" class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1">
+          <span class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+          <span class="font-headline text-title-md" data-design-text-token="title-md">BriefReady</span>
+        </a>
+
+        <nav aria-label="Workspace" class="hidden lg:flex items-center gap-gutter-sm">
+          <a href="../paste-request/PasteRequest.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Paste</a>
+          <a href="../review/Review.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Review</a>
+          <a href="../brief-checklist/BriefChecklist.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Brief</a>
+          <a href="../question-composer/QuestionComposer.html" aria-current="page" class="rounded-full bg-surface-container-high text-on-surface px-4 py-1.5 text-label-lg">Questions</a>
+          <a href="../client-reply-loop/ClientReplyLoop.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Reply Loop</a>
+          <a href="../builder-progress/BuilderProgressUpdate.html" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Progress</a>
+        </nav>
+
+        <a href="../client-reply-loop/ClientReplyLoop.html" class="rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-lg hover:opacity-90">Paste Client Reply</a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Question Composer</h1>
+        <p class="text-body-md text-on-surface-variant">Short questions ordered by impact so the client can reply in under two minutes.</p>
+      </div>
+
+      <!-- Ordered Priority List -->
+      <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="text-title-md text-on-surface">Questions Ordered by Importance</h2>
+        <ol class="flex flex-col gap-gutter-sm text-body-md">
+          <li class="flex items-start gap-gutter-md rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+            <span class="rounded-full bg-missing-container text-on-missing-container px-2.5 py-0.5 text-label-sm font-mono shrink-0">#1 Blocker</span>
+            <span class="text-on-surface">For &#34;order online&#34;, do you want (A) a simple pickup request form sent to your email/WhatsApp, or (B) customer accounts with order tracking?</span>
+          </li>
+          <li class="flex items-start gap-gutter-md rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+            <span class="rounded-full bg-missing-container text-on-missing-container px-2.5 py-0.5 text-label-sm font-mono shrink-0">#2 Blocker</span>
+            <span class="text-on-surface">What is your target launch date and approximate budget range?</span>
+          </li>
+          <li class="flex items-start gap-gutter-md rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+            <span class="rounded-full bg-unclear-container text-on-unclear-container px-2.5 py-0.5 text-label-sm font-mono shrink-0">#3 Important</span>
+            <span class="text-on-surface">Are menu items, prices, and bakery photos ready to send, or do you need help creating them?</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Channel Tabs: WhatsApp, Email, Call Notes -->
+      <section data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div role="tablist" aria-label="Message format" class="inline-flex flex-wrap items-center gap-1 rounded-full bg-surface-container p-1 border border-outline-variant">
+            <button role="tab" id="tab-whatsapp" aria-selected="true" aria-controls="panel-whatsapp" onclick="switchTab(&#39;whatsapp&#39;)" class="rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-lg">WhatsApp</button>
+            <button role="tab" id="tab-email" aria-selected="false" aria-controls="panel-email" onclick="switchTab(&#39;email&#39;)" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Email</button>
+            <button role="tab" id="tab-call" aria-selected="false" aria-controls="panel-call" onclick="switchTab(&#39;call&#39;)" class="rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg">Call Notes</button>
+          </div>
+        </div>
+
+        <!-- WhatsApp Panel -->
+        <div role="tabpanel" id="panel-whatsapp" aria-labelledby="tab-whatsapp" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="text-label-lg text-on-surface">WhatsApp (Numbered Choices)</span>
+            <button type="button" onclick="copyText(&#39;text-whatsapp&#39;, this)" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="text-whatsapp" class="whitespace-pre-wrap font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md">Hi! Before I quote your bakery website, could you reply with numbers for these 3 quick questions?
+
+1. For online ordering, which fits best?
+   1a) Simple pickup request form sent to your email/WhatsApp (fastest &amp; lowest cost)
+   1b) Customer accounts with login &amp; live order tracking
+
+2. Launch &amp; budget:
+   2a) Target launch date?
+   2b) Rough budget range?
+
+3. Are your menu list, prices, and photos ready to share? (Yes / Need a few days)</pre>
+        </div>
+
+        <!-- Email Panel -->
+        <div role="tabpanel" id="panel-email" aria-labelledby="tab-email" hidden class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="text-label-lg text-on-surface">Email Draft</span>
+            <button type="button" onclick="copyText(&#39;text-email&#39;, this)" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="text-email" class="whitespace-pre-wrap font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md">Subject: Quick questions to finalize your bakery website brief
+
+Hi,
+
+Thanks for sending over the details! To make sure I give you an accurate quote and timeline without guessing, could you clarify three points?
+
+1. Online ordering scope: Do you need a simple pickup request form sent to your inbox, or full customer accounts with order tracking?
+2. Timeline &amp; budget: What launch date are you aiming for, and what budget range works best?
+3. Content readiness: Do you already have the menu text, prices, and bakery photos ready?
+
+Once confirmed, I will lock the brief and share a clear plan.
+
+Best,</pre>
+        </div>
+
+        <!-- Call Notes Panel -->
+        <div role="tabpanel" id="panel-call" aria-labelledby="tab-call" hidden class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="text-label-lg text-on-surface">Call Notes Checklist</span>
+            <button type="button" onclick="copyText(&#39;text-call&#39;, this)" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="text-call" class="whitespace-pre-wrap font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md">CALL AGENDA (10 mins)
+[ ] Confirm ordering: Pickup form vs. accounts/tracking
+[ ] Pin exact launch date (instead of &#34;ASAP&#34;)
+[ ] Align on budget ceiling (instead of &#34;Keep it cheap&#34;)
+[ ] Assign owner for menu prices, photos, and domain access</pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchTab(name) {
+      ['whatsapp', 'email', 'call'].forEach(t => {
+        const tab = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        const active = (t === name);
+        tab.setAttribute('aria-selected', active);
+        panel.hidden = !active;
+        tab.className = active
+          ? 'rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-lg'
+          : 'rounded-full text-on-surface-variant hover:text-on-surface px-4 py-1.5 text-label-lg';
+      });
+    }
+
+    function copyText(id, btn) {
+      const txt = document.getElementById(id).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      const label = btn.querySelector('span:last-child');
+      label.textContent = 'Copied!';
+      setTimeout(() => { label.textContent = 'Copy'; }, 1500);
+    }
+  </script>
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:#05060a;opacity:0.4"></canvas>
+<script>
+const c = document.getElementById('bg'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h, stars;
+function size() {
+  w = c.width = innerWidth;
+  h = c.height = innerHeight;
+  stars = Array.from({length: w < 600 ? 70 : 160}, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: Math.random() * 1.4 + 0.3, s: Math.random() * 0.25 + 0.05
+  }));
+}
+function draw(t) {
+  x.clearRect(0, 0, w, h);
+  x.fillStyle = '#fff';
+  for (const p of stars) {
+    if (!still) p.y = (p.y - p.s + h) % h;
+    x.globalAlpha = 0.4 + 0.4 * Math.sin(t / 900 + p.x);
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  const R = Math.max(w * 0.45, 320), cy = h * 0.72 + R;
+  const glow = 40 + (still ? 0 : 20 * Math.sin(t / 1200));
+  x.save();
+  x.shadowColor = '#ff7a18'; x.shadowBlur = glow;
+  x.strokeStyle = '#ffb45c'; x.lineWidth = 4;
+  x.fillStyle = '#05060a';
+  x.beginPath(); x.arc(w / 2, cy, R, 0, 7);
+  x.fill(); x.stroke(); x.stroke();
+  x.restore();
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('resize', () => { size(); if (still) draw(0); });
+size(); requestAnimationFrame(draw);
+</script>
+
+
+</body></html>
