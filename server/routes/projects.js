@@ -85,14 +85,15 @@ export function createProjectsRouter({ db, aiService }) {
   const aiLimiter = createAiLimiter();
 
   // Public view-only client progress endpoint
-  router.get('/client/:clientToken', (req, res) => {
+  router.get('/client/:clientToken', async (req, res) => {
     const token = String(req.params.clientToken || '').trim();
     if (!token || token.length < 16) {
       return res.status(404).json({ error: 'Progress link not found.' });
     }
-    const row = db
-      .prepare('SELECT name, progress_json FROM projects WHERE client_token = ?')
-      .get(token);
+    const row = await db.get(
+      'SELECT name, progress_json FROM projects WHERE client_token = ?',
+      [token]
+    );
 
     if (!row) {
       return res.status(404).json({ error: 'Progress link not found.' });
@@ -119,10 +120,10 @@ export function createProjectsRouter({ db, aiService }) {
   // All builder routes below require authentication
   router.use('/projects', builderAuth);
 
-  router.get('/projects', (req, res) => {
-    const rows = db
-      .prepare('SELECT id, name, client_token, analysis_json, progress_json, created_at, updated_at FROM projects ORDER BY updated_at DESC')
-      .all();
+  router.get('/projects', async (req, res) => {
+    const rows = await db.all(
+      'SELECT id, name, client_token, analysis_json, progress_json, created_at, updated_at FROM projects ORDER BY updated_at DESC'
+    );
 
     const list = rows.map((r) => {
       const analysis = JSON.parse(r.analysis_json);
@@ -177,22 +178,23 @@ export function createProjectsRouter({ db, aiService }) {
         nextUpdateDate: addDaysIsoDate(6),
       };
 
-      db.prepare(
+      await db.run(
         `INSERT INTO projects (id, name, original_request, client_token, analysis_json, brief_json, pending_reply_json, progress_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
-      ).run(
-        id,
-        guarded.projectName,
-        rawText,
-        clientToken,
-        JSON.stringify(guarded),
-        JSON.stringify(brief),
-        JSON.stringify(progress),
-        now,
-        now
+         VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
+        [
+          id,
+          guarded.projectName,
+          rawText,
+          clientToken,
+          JSON.stringify(guarded),
+          JSON.stringify(brief),
+          JSON.stringify(progress),
+          now,
+          now,
+        ]
       );
 
-      const created = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
+      const created = await db.get('SELECT * FROM projects WHERE id = ?', [id]);
       return res.status(201).json({ project: hydrateProject(created) });
     } catch (err) {
       if (err instanceof AIServiceError) {
@@ -202,22 +204,22 @@ export function createProjectsRouter({ db, aiService }) {
     }
   });
 
-  router.get('/projects/:id', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.get('/projects/:id', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
     return res.json({ project: hydrateProject(row) });
   });
 
-  router.delete('/projects/:id', (req, res) => {
-    const result = db.prepare('DELETE FROM projects WHERE id = ?').run(req.params.id);
+  router.delete('/projects/:id', async (req, res) => {
+    const result = await db.run('DELETE FROM projects WHERE id = ?', [req.params.id]);
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Project not found.' });
     }
     return res.json({ deleted: true, id: req.params.id });
   });
 
-  router.patch('/projects/:id/items/:itemId', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.patch('/projects/:id/items/:itemId', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const analysis = JSON.parse(row.analysis_json);
@@ -259,15 +261,17 @@ export function createProjectsRouter({ db, aiService }) {
     const brief = refreshBriefKeepingEdits(existingBrief, analysis, row.name);
     const now = new Date().toISOString();
 
-    db.prepare('UPDATE projects SET analysis_json = ?, brief_json = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(analysis), JSON.stringify(brief), now, row.id);
+    await db.run(
+      'UPDATE projects SET analysis_json = ?, brief_json = ?, updated_at = ? WHERE id = ?',
+      [JSON.stringify(analysis), JSON.stringify(brief), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 
-  router.post('/projects/:id/items', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.post('/projects/:id/items', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const { category, title, note } = req.body || {};
@@ -296,15 +300,17 @@ export function createProjectsRouter({ db, aiService }) {
     const brief = refreshBriefKeepingEdits(existingBrief, analysis, row.name);
     const now = new Date().toISOString();
 
-    db.prepare('UPDATE projects SET analysis_json = ?, brief_json = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(analysis), JSON.stringify(brief), now, row.id);
+    await db.run(
+      'UPDATE projects SET analysis_json = ?, brief_json = ?, updated_at = ? WHERE id = ?',
+      [JSON.stringify(analysis), JSON.stringify(brief), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.status(201).json({ project: hydrateProject(updated) });
   });
 
-  router.post('/projects/:id/fog/:fogId/clear', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.post('/projects/:id/fog/:fogId/clear', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
@@ -325,15 +331,17 @@ export function createProjectsRouter({ db, aiService }) {
 
     analysis.blockerCount = computeBlockerCount(analysis);
     const now = new Date().toISOString();
-    db.prepare('UPDATE projects SET analysis_json = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(analysis), now, row.id);
+    await db.run(
+      'UPDATE projects SET analysis_json = ?, updated_at = ? WHERE id = ?',
+      [JSON.stringify(analysis), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 
-  router.patch('/projects/:id/warnings/:warningId', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.patch('/projects/:id/warnings/:warningId', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const analysis = JSON.parse(row.analysis_json);
@@ -348,15 +356,17 @@ export function createProjectsRouter({ db, aiService }) {
 
     analysis.blockerCount = computeBlockerCount(analysis);
     const now = new Date().toISOString();
-    db.prepare('UPDATE projects SET analysis_json = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(analysis), now, row.id);
+    await db.run(
+      'UPDATE projects SET analysis_json = ?, updated_at = ? WHERE id = ?',
+      [JSON.stringify(analysis), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 
-  router.patch('/projects/:id/brief', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.patch('/projects/:id/brief', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const brief = JSON.parse(row.brief_json);
@@ -404,16 +414,18 @@ export function createProjectsRouter({ db, aiService }) {
     }
 
     const now = new Date().toISOString();
-    db.prepare('UPDATE projects SET name = ?, brief_json = ?, updated_at = ? WHERE id = ?')
-      .run(nextName, JSON.stringify(brief), now, row.id);
+    await db.run(
+      'UPDATE projects SET name = ?, brief_json = ?, updated_at = ? WHERE id = ?',
+      [nextName, JSON.stringify(brief), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 
   // Reply Loop Step 1: analyse reply and store pending diff WITHOUT changing brief/analysis
   router.post('/projects/:id/reply', aiLimiter, async (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const replyText = typeof req.body?.replyText === 'string' ? req.body.replyText.trim() : '';
@@ -448,10 +460,12 @@ export function createProjectsRouter({ db, aiService }) {
         changes: verifiedChanges,
       };
 
-      db.prepare('UPDATE projects SET pending_reply_json = ?, updated_at = ? WHERE id = ?')
-        .run(JSON.stringify(pendingReply), new Date().toISOString(), row.id);
+      await db.run(
+        'UPDATE projects SET pending_reply_json = ?, updated_at = ? WHERE id = ?',
+        [JSON.stringify(pendingReply), new Date().toISOString(), row.id]
+      );
 
-      const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+      const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
       return res.json({ project: hydrateProject(updated) });
     } catch (err) {
       if (err instanceof AIServiceError) {
@@ -462,8 +476,8 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   // Reply Loop Step 2: apply only builder-approved changes
-  router.post('/projects/:id/reply/apply', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.post('/projects/:id/reply/apply', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     if (!row.pending_reply_json) {
@@ -523,17 +537,18 @@ export function createProjectsRouter({ db, aiService }) {
     }
 
     const now = new Date().toISOString();
-    db.prepare(
-      'UPDATE projects SET analysis_json = ?, brief_json = ?, pending_reply_json = NULL, updated_at = ? WHERE id = ?'
-    ).run(JSON.stringify(analysis), JSON.stringify(brief), now, row.id);
+    await db.run(
+      'UPDATE projects SET analysis_json = ?, brief_json = ?, pending_reply_json = NULL, updated_at = ? WHERE id = ?',
+      [JSON.stringify(analysis), JSON.stringify(brief), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 
   // Builder progress update
-  router.patch('/projects/:id/progress', (req, res) => {
-    const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
+  router.patch('/projects/:id/progress', async (req, res) => {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const current = JSON.parse(row.progress_json);
@@ -570,10 +585,12 @@ export function createProjectsRouter({ db, aiService }) {
       nextUpdateDate,
     };
 
-    db.prepare('UPDATE projects SET progress_json = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(updatedProgress), now, row.id);
+    await db.run(
+      'UPDATE projects SET progress_json = ?, updated_at = ? WHERE id = ?',
+      [JSON.stringify(updatedProgress), now, row.id]
+    );
 
-    const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(row.id);
+    const updated = await db.get('SELECT * FROM projects WHERE id = ?', [row.id]);
     return res.json({ project: hydrateProject(updated) });
   });
 

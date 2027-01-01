@@ -141,7 +141,7 @@ describe('BriefReady API & Core Logic', () => {
 
   beforeEach(async () => {
     process.env.BUILDER_PASSCODE = 'test-passcode';
-    db = initDatabase(':memory:');
+    db = await initDatabase(':memory:');
     app = createApp({ db, aiService: makeMockAi() });
     const authRes = await request(app)
       .post('/api/auth/unlock')

@@ -6,7 +6,7 @@ const dbPath =
   process.env.DATABASE_PATH ||
   (process.env.VERCEL ? '/tmp/briefready.db' : './data/briefready.db');
 
-const db = initDatabase(dbPath);
+const db = await initDatabase(dbPath);
 const app = createApp({ db });
 
 export default app;

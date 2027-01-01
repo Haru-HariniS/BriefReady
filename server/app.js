@@ -34,6 +34,8 @@ export function createApp({ db, aiService = createGeminiService() }) {
     res.json({
       ok: true,
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
+      dbMode: db.mode || 'local-sqlite',
+      tursoConfigured: Boolean(process.env.TURSO_DATABASE_URL && process.env.TURSO_DATABASE_URL.trim()),
     });
   });
 
@@ -41,12 +43,12 @@ export function createApp({ db, aiService = createGeminiService() }) {
     res.json({ unlocked: true });
   });
 
-  app.post('/api/auth/unlock', (req, res) => {
+  app.post('/api/auth/unlock', async (req, res) => {
     const passcode = req.body?.passcode;
     if (!verifyBuilderPasscode(passcode)) {
       return res.status(401).json({ error: 'Invalid builder passcode.' });
     }
-    const token = createBuilderSession(db);
+    const token = await createBuilderSession(db);
     res.setHeader(
       'Set-Cookie',
       `${BUILDER_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`
@@ -54,10 +56,10 @@ export function createApp({ db, aiService = createGeminiService() }) {
     return res.json({ unlocked: true, token });
   });
 
-  app.post('/api/auth/logout', (req, res) => {
+  app.post('/api/auth/logout', async (req, res) => {
     const token = extractBuilderToken(req);
     if (token) {
-      db.prepare('DELETE FROM builder_sessions WHERE token = ?').run(token);
+      await db.run('DELETE FROM builder_sessions WHERE token = ?', [token]);
     }
     res.setHeader(
       'Set-Cookie',

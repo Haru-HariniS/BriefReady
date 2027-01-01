@@ -31,18 +31,18 @@ export function extractBuilderToken(req) {
   return cookies[COOKIE_NAME] || null;
 }
 
-export function isValidBuilderSession(db, token) {
+export async function isValidBuilderSession(db, token) {
   if (!token || typeof token !== 'string') return false;
-  const row = db.prepare('SELECT token FROM builder_sessions WHERE token = ?').get(token);
+  const row = await db.get('SELECT token FROM builder_sessions WHERE token = ?', [token]);
   return Boolean(row);
 }
 
-export function createBuilderSession(db) {
+export async function createBuilderSession(db) {
   const token = crypto.randomBytes(32).toString('hex');
-  db.prepare('INSERT INTO builder_sessions (token, created_at) VALUES (?, ?)').run(
+  await db.run('INSERT INTO builder_sessions (token, created_at) VALUES (?, ?)', [
     token,
-    new Date().toISOString()
-  );
+    new Date().toISOString(),
+  ]);
   return token;
 }
 

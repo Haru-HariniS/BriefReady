@@ -14,6 +14,7 @@ BriefReady turns one client project request into a clear, verified, editable bri
    - `PORT=3005`
    - `BUILDER_PASSCODE=briefready-builder`
    - `DATABASE_PATH=./data/briefready.db`
+   - `TURSO_DATABASE_URL=` & `TURSO_AUTH_TOKEN=` *(optional locally; required for persistent hosted SQLite on Vercel)*
 3. Start the server:
    ```bash
    npm start
