@@ -147,8 +147,9 @@ export function enforceNegations(analysis, sourceText) {
   const updated = { ...analysis };
   for (const cat of ['deliverables', 'features']) {
     updated[cat] = (updated[cat] || []).filter((item) => {
-      const text = `${item.title || ''} ${item.note || ''}`;
-      if (POSITIVE_PAYMENT_PATTERN.test(text) && !NEGATED_ITEM_PATTERN.test(text)) {
+      const title = String(item.title || '');
+      const text = `${title} ${item.note || ''}`;
+      if (POSITIVE_PAYMENT_PATTERN.test(text) && !NEGATED_ITEM_PATTERN.test(title)) {
         return false;
       }
       return true;
