@@ -109,8 +109,8 @@ export function renderHeader(state) {
 
   return `
     <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
-      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
-        <button type="button" data-nav="landing" class="inline-flex items-center gap-2.5 text-on-surface rounded-full px-1">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-nav="landing" class="inline-flex items-center gap-2 text-on-surface rounded-full px-1 shrink-0">
           ${BRAND_LOGO_SVG}
           <span class="font-headline text-title-md">BriefReady</span>
         </button>
@@ -122,7 +122,7 @@ export function renderHeader(state) {
         <div class="flex items-center gap-gutter-sm">
           ${
             state.projects.length > 0
-              ? `<select id="project-switcher" aria-label="Switch saved brief" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3 py-1.5 text-label-md max-w-[180px] focus:border-primary focus:outline-none">
+              ? `<select id="project-switcher" aria-label="Switch saved brief" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3 py-1.5 text-label-md max-w-[140px] sm:max-w-[200px] focus:border-primary focus:outline-none">
                   ${state.projects
                     .map(
                       (p) =>
@@ -136,11 +136,14 @@ export function renderHeader(state) {
           }
           ${
             currentProject
-              ? `<a href="/p/${encodeURIComponent(currentProject.clientToken)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-1.5 text-label-md hover:bg-surface-container-highest">Client View</a>`
+              ? `<a href="/p/${encodeURIComponent(currentProject.clientToken)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3 sm:px-4 py-1.5 text-label-md hover:bg-surface-container-highest shrink-0">Client View</a>`
               : ''
           }
         </div>
       </div>
+      <nav aria-label="Mobile workspace" class="lg:hidden flex items-center gap-1.5 px-gutter-md pb-2.5 overflow-x-auto">
+        ${navHtml}
+      </nav>
     </header>`;
 }
 
@@ -297,13 +300,45 @@ export function renderLanding(state) {
 }
 
 export function renderPaste(state) {
-  const { draftRequest, loading, errorMessage, geminiConfigured } = state;
+  const { draftRequest, loading, errorMessage, geminiConfigured, showWalkthrough } = state;
   return `
-    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
-      <div class="flex flex-col gap-gutter-xs">
-        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">Paste a client request</h1>
-        <p class="text-body-md text-on-surface-variant">BriefReady extracts only what is stated and flags what is vague or missing.</p>
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">Paste a client request</h1>
+          <p class="text-body-lg text-on-surface-variant">BriefReady extracts only what is stated and flags what is vague or missing.</p>
+        </div>
+        ${
+          !showWalkthrough
+            ? `<button type="button" id="btn-show-walkthrough" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3.5 py-1.5 text-label-md hover:border-primary">Show Walkthrough</button>`
+            : ''
+        }
       </div>
+
+      ${
+        showWalkthrough
+          ? `<section class="rounded-lg bg-surface-container border border-primary/40 p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md" aria-label="Quick Walkthrough">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-title-md text-on-surface">Quick Walkthrough (3 Steps)</h2>
+                <button type="button" id="btn-dismiss-walkthrough" class="text-label-md text-on-surface-variant hover:text-on-surface underline">Dismiss</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md text-body-md text-on-surface-variant">
+                <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+                  <p class="text-label-lg text-primary">1. Paste or Pick Sample</p>
+                  <p class="mt-1">Drop a client message below (remove personal info) and click <strong>Analyse Request</strong>.</p>
+                </div>
+                <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+                  <p class="text-label-lg text-primary">2. Review &amp; Clear Fog</p>
+                  <p class="mt-1">Verify Quote-Lock sentences, check Scope Radar clashes, and Accept, Edit, or Reject items.</p>
+                </div>
+                <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md">
+                  <p class="text-label-lg text-primary">3. Export &amp; Track</p>
+                  <p class="mt-1">Export the confirmed brief as Markdown, copy client questions, and share the view-only progress link.</p>
+                </div>
+              </div>
+            </section>`
+          : ''
+      }
 
       ${
         geminiConfigured === false
@@ -564,12 +599,12 @@ export function renderReview(state) {
                       </div>
                       ${
                         item.quote
-                          ? `<p class="font-mono text-mono-md text-on-surface-variant">Quote: "${escapeHtml(item.quote)}"${
+                          ? `<p class="font-mono text-body-md text-on-surface-variant leading-relaxed bg-surface-container-low rounded-md px-3 py-2 border border-outline-variant">Quote: "${escapeHtml(item.quote)}"${
                               item.sentence ? ` — "${escapeHtml(item.sentence)}"` : ''
                             }</p>`
                           : ''
                       }
-                      ${item.note ? `<p class="text-body-md text-on-surface-variant">${escapeHtml(item.note)}</p>` : ''}
+                      ${item.note ? `<p class="text-body-md text-on-surface leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
                       <div class="flex flex-wrap items-center gap-gutter-sm pt-2 border-t border-outline-variant">
                         <button type="button" data-item-action="accept" data-item-id="${escapeHtml(item.id)}" class="rounded-full px-3 py-1 text-label-md border ${
                         item.accepted
@@ -805,6 +840,10 @@ export function renderBrief(state) {
             <span class="material-symbols-outlined text-title-md">add</span>
             <span>Add Builder Note</span>
           </button>
+          <button type="button" id="btn-export-brief" class="inline-flex items-center gap-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-2 text-label-lg hover:border-primary">
+            <span class="material-symbols-outlined text-title-md">download</span>
+            <span>Export .md</span>
+          </button>
           <button type="button" id="btn-copy-brief" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 text-label-lg hover:opacity-90">
             <span class="material-symbols-outlined text-title-md">content_copy</span>
             <span>Copy Brief</span>
@@ -839,16 +878,24 @@ export function renderBrief(state) {
               </div>
             </div>
 
-            ${(brief.confirmedConstraints || [])
-              .map(
-                (c) => `
+            ${[
+              { label: 'Confirmed Deliverable', list: brief.confirmedDeliverables || [] },
+              { label: 'Confirmed Feature', list: brief.confirmedFeatures || [] },
+              { label: 'Confirmed Constraint', list: brief.confirmedConstraints || [] },
+              { label: 'Confirmed Date', list: brief.confirmedDates || [] },
+              { label: 'Confirmed Responsibility', list: brief.confirmedResponsibilities || [] },
+            ]
+              .flatMap((group) =>
+                group.list.map(
+                  (c) => `
               <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-label-md text-on-surface-variant">Constraint</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-label-md text-on-surface-variant">${group.label}</span>
                   <span class="rounded-full bg-confirmed-container text-on-confirmed-container px-2.5 py-0.5 text-label-sm">Confirmed</span>
                 </div>
-                <p class="text-body-md text-on-surface">${escapeHtml(c.title)} — ${escapeHtml(c.detail)}</p>
+                <p class="text-body-md text-on-surface">${escapeHtml(c.title)}${c.detail && c.detail !== c.title ? ` — ${escapeHtml(c.detail)}` : ''}</p>
               </div>`
+                )
               )
               .join('')}
 

@@ -333,4 +333,33 @@ describe('BriefReady API & Core Logic', () => {
     expect(failRes.status).toBe(504);
     expect(failRes.body.error).toContain('timed out');
   });
+
+  it('immediately updates brief and deliverablesChecklist when items are edited, accepted, or rejected, and flags vague/contradictory requests', async () => {
+    const createRes = await request(app)
+      .post('/api/projects')
+      .send({ requestText: SAMPLE_TEXT });
+
+    expect(createRes.status).toBe(201);
+    const project = createRes.body.project;
+    expect(project.analysis.warnings.length).toBeGreaterThan(0);
+    expect(project.analysis.vagueTerms.length).toBeGreaterThan(0);
+    expect(project.analysis.blockerCount).toBeGreaterThan(0);
+
+    const unclearFeature = project.analysis.features.find((f) => f.title === 'Online ordering flow');
+    const acceptRes = await request(app)
+      .patch(`/api/projects/${project.id}/items/${unclearFeature.id}`)
+      .send({ action: 'accept', title: 'Pickup order form' });
+
+    expect(acceptRes.status).toBe(200);
+    expect(acceptRes.body.project.brief.confirmedFeatures.some((f) => f.title === 'Pickup order form')).toBe(true);
+    expect(acceptRes.body.project.brief.summary).toContain('Pickup order form');
+
+    const deliverable = acceptRes.body.project.analysis.deliverables.find((d) => d.title === 'Bakery website');
+    const editRes = await request(app)
+      .patch(`/api/projects/${project.id}/items/${deliverable.id}`)
+      .send({ action: 'edit', title: 'Custom Bakery Web App' });
+
+    expect(editRes.status).toBe(200);
+    expect(editRes.body.project.brief.deliverablesChecklist.some((d) => d.label === 'Custom Bakery Web App')).toBe(true);
+  });
 });

@@ -64,18 +64,25 @@ function hydrateProject(row) {
 
 function refreshBriefKeepingEdits(existingBrief, analysis, projectName) {
   const rebuilt = buildBriefFromAnalysis(analysis, existingBrief?.title || projectName);
+  const doneByLabel = new Map(
+    (existingBrief?.deliverablesChecklist || []).map((d) => [d.label, Boolean(d.done)])
+  );
+  const passedByLabel = new Map(
+    (existingBrief?.doneChecks || []).map((c) => [c.label, Boolean(c.passed)])
+  );
+
   return {
     ...rebuilt,
     title: existingBrief?.title || rebuilt.title,
     builderItems: Array.isArray(existingBrief?.builderItems) ? existingBrief.builderItems : [],
-    deliverablesChecklist:
-      Array.isArray(existingBrief?.deliverablesChecklist) && existingBrief.deliverablesChecklist.length > 0
-        ? existingBrief.deliverablesChecklist
-        : rebuilt.deliverablesChecklist,
-    doneChecks:
-      Array.isArray(existingBrief?.doneChecks) && existingBrief.doneChecks.length > 0
-        ? existingBrief.doneChecks
-        : rebuilt.doneChecks,
+    deliverablesChecklist: rebuilt.deliverablesChecklist.map((d) => ({
+      ...d,
+      done: doneByLabel.get(d.label) ?? d.done,
+    })),
+    doneChecks: rebuilt.doneChecks.map((c) => ({
+      ...c,
+      passed: passedByLabel.get(c.label) ?? c.passed,
+    })),
   };
 }
 

@@ -6,7 +6,7 @@ Gemini API calls are mocked via dependency injection (`createApp({ db, aiService
 ## Automated Test Results
 
 Command: `npm test` (`vitest run`)
-Result: **7 passed (7)** in `tests/briefready.test.js`
+Result: **8 passed (8)** in `tests/briefready.test.js`
 
 ### Covered Cases
 1. **Real and invented quotes (Quote-Lock)** — Passed
@@ -33,3 +33,6 @@ Result: **7 passed (7)** in `tests/briefready.test.js`
 7. **Empty input & AI failure** — Passed
    - Empty/whitespace `requestText` returns `400`.
    - `AIServiceError` (e.g. timeout `504`) returns a structured JSON error without crashing.
+8. **Immediate brief sync on item edit/accept & vague/contradictory detection** — Passed
+   - Accepting/editing items in Review immediately updates `brief.confirmedFeatures`, `brief.summary`, and `brief.deliverablesChecklist`.
+   - Vague & contradictory requests populate `vagueTerms`, `warnings`, and `blockerCount`.

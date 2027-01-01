@@ -32,6 +32,7 @@ const state = {
   replyDecisions: {},
   loading: false,
   errorMessage: '',
+  showWalkthrough: true,
 };
 
 const appEl = document.getElementById('app');
@@ -194,6 +195,16 @@ function bindViewEvents() {
         navigate('landing');
       });
     });
+  });
+
+  // Walkthrough banner toggle
+  document.getElementById('btn-dismiss-walkthrough')?.addEventListener('click', () => {
+    state.showWalkthrough = false;
+    render();
+  });
+  document.getElementById('btn-show-walkthrough')?.addEventListener('click', () => {
+    state.showWalkthrough = true;
+    render();
   });
 
   // Paste screen
@@ -385,21 +396,57 @@ function bindViewEvents() {
     });
   });
 
-  document.getElementById('btn-copy-brief')?.addEventListener('click', (e) => {
-    const b = state.currentProject.brief;
-    const text = [
+  function buildBriefMarkdown(b) {
+    return [
       `# ${b.title}`,
-      `Summary: ${b.summary}`,
-      `Target Launch Date: ${b.targetDate}`,
-      `Budget: ${b.budget}`,
+      '',
+      `**Summary:** ${b.summary}`,
+      `**Target Launch Date:** ${b.targetDate}`,
+      `**Budget:** ${b.budget}`,
+      '',
+      '## Confirmed Details',
+      ...(b.confirmedDeliverables || []).map((d) => `- [Deliverable] ${d.title}: ${d.detail}`),
+      ...(b.confirmedFeatures || []).map((f) => `- [Feature] ${f.title}: ${f.detail}`),
+      ...(b.confirmedConstraints || []).map((c) => `- [Constraint] ${c.title}: ${c.detail}`),
+      ...(b.confirmedDates || []).map((d) => `- [Date] ${d.title}: ${d.detail}`),
+      ...(b.confirmedResponsibilities || []).map((r) => `- [Responsibility] ${r.title}: ${r.detail}`),
       '',
       '## Deliverables Checklist',
       ...(b.deliverablesChecklist || []).map((d) => `- [${d.done ? 'x' : ' '}] ${d.label}`),
       '',
+      '## Done-or-Not Checks',
+      ...(b.doneChecks || []).map((c) => `- [${c.passed ? 'PASS' : 'FAIL'}] ${c.label}`),
+      '',
       '## Unresolved (To be confirmed)',
-      ...(b.unresolvedFields || []).map((u) => `- ${u.label}: To be confirmed`),
+      ...(b.unresolvedFields || []).map((u) => `- ${u.label}: To be confirmed (${u.reason})`),
+      ...(b.builderItems || []).length > 0
+        ? [
+            '',
+            '## Builder Notes (Added by builder, not confirmed)',
+            ...(b.builderItems || []).map((n) => `- ${n.label}: ${n.detail}`),
+          ]
+        : [],
     ].join('\n');
+  }
+
+  document.getElementById('btn-copy-brief')?.addEventListener('click', (e) => {
+    const text = buildBriefMarkdown(state.currentProject.brief);
     copyText(text, e.currentTarget, 'Copy Brief');
+  });
+
+  document.getElementById('btn-export-brief')?.addEventListener('click', () => {
+    const b = state.currentProject.brief;
+    const text = buildBriefMarkdown(b);
+    const slug = (b.title || 'briefready').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug || 'briefready'}-brief.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   });
 
   // Question Composer
