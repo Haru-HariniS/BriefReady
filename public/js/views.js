@@ -385,9 +385,12 @@ export function renderPaste(state) {
 
       ${
         errorMessage
-          ? `<div class="rounded-lg bg-missing-container border border-missing/40 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md" role="alert">
+          ? `<div class="rounded-lg bg-missing-container border border-missing/40 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md" role="alert">
               <span class="text-body-md text-on-missing-container">${escapeHtml(errorMessage)}</span>
-              <button type="button" id="btn-clear-error" class="text-label-md text-on-missing-container underline">Dismiss</button>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="btn-retry-analyse" class="rounded-full bg-primary text-on-primary px-4 py-1 text-label-md hover:opacity-90">Retry</button>
+                <button type="button" id="btn-clear-error" class="text-label-md text-on-missing-container underline">Dismiss</button>
+              </div>
             </div>`
           : ''
       }

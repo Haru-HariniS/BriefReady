@@ -46,8 +46,14 @@ Only propose changes that are explicitly supported by an exact quote in <client_
 
 function sanitizeJsonText(rawText) {
   const trimmed = String(rawText || '').trim();
-  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenced ? fenced[1].trim() : trimmed;
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return candidate.slice(firstBrace, lastBrace + 1);
+  }
+  return candidate;
 }
 
 function normalizeAnalysisPayload(parsed) {
@@ -243,40 +249,60 @@ export function createGeminiService(options = {}) {
     const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
 
-    let timer;
-    try {
-      const response = await Promise.race([
-        ai.models.generateContent({
-          model,
-          contents: userPrompt,
-          config: {
-            systemInstruction,
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        }),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => {
-            reject(new AIServiceError('AI request timed out. Please try again.', 504));
-          }, timeoutMs);
-        }),
-      ]);
+    const maxAttempts = 2;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      let timer;
+      try {
+        const response = await Promise.race([
+          ai.models.generateContent({
+            model,
+            contents: userPrompt,
+            config: {
+              systemInstruction,
+              responseMimeType: 'application/json',
+              temperature: 0.1,
+            },
+          }),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              reject(new AIServiceError('AI request timed out. Please retry.', 504));
+            }, timeoutMs);
+          }),
+        ]);
 
-      const text = response?.text;
-      if (!text) {
-        throw new AIServiceError('AI returned an empty response.', 502);
-      }
+        const text = response?.text;
+        if (!text) {
+          throw new AIServiceError('AI returned an empty response. Please retry.', 502);
+        }
 
-      const cleaned = sanitizeJsonText(text);
-      return JSON.parse(cleaned);
-    } catch (err) {
-      if (err instanceof AIServiceError) throw err;
-      if (err instanceof SyntaxError) {
-        throw new AIServiceError('AI returned malformed JSON. Please retry.', 502);
+        const cleaned = sanitizeJsonText(text);
+        return JSON.parse(cleaned);
+      } catch (err) {
+        const status = err?.status || err?.statusCode;
+        const isTransient =
+          err instanceof SyntaxError || status === 429 || status === 503 || status === 500;
+
+        if (isTransient && attempt < maxAttempts) {
+          continue;
+        }
+
+        if (err instanceof AIServiceError) throw err;
+        if (err instanceof SyntaxError) {
+          throw new AIServiceError('AI returned malformed JSON. Please retry.', 502);
+        }
+        if (status === 429) {
+          throw new AIServiceError('Gemini rate limit reached (429). Please wait a moment and retry.', 429);
+        }
+        if (status === 401 || status === 403) {
+          throw new AIServiceError('Gemini API key was rejected. Check GEMINI_API_KEY in Vercel.', 502);
+        }
+        if (status === 404) {
+          throw new AIServiceError(`Gemini model "${model}" was not found. Check GEMINI_MODEL in Vercel.`, 502);
+        }
+        throw new AIServiceError('AI analysis service failed. Please retry.', 502);
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      throw new AIServiceError('AI analysis service failed. Please try again.', 502);
-    } finally {
-      if (timer) clearTimeout(timer);
     }
   }
 

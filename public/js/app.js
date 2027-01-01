@@ -241,7 +241,7 @@ function bindViewEvents() {
     state.errorMessage = '';
     render();
   });
-  document.getElementById('btn-analyse-request')?.addEventListener('click', async () => {
+  async function submitAnalyseRequest() {
     if (isCreatingProject || state.loading) return;
     const text = (reqTextarea?.value || state.draftRequest).trim();
     if (!text) {
@@ -249,6 +249,7 @@ function bindViewEvents() {
       render();
       return;
     }
+    state.draftRequest = reqTextarea?.value || state.draftRequest;
     isCreatingProject = true;
     if (!pendingRequestId) {
       pendingRequestId =
@@ -275,7 +276,10 @@ function bindViewEvents() {
         isCreatingProject = false;
       }
     });
-  });
+  }
+
+  document.getElementById('btn-analyse-request')?.addEventListener('click', submitAnalyseRequest);
+  document.getElementById('btn-retry-analyse')?.addEventListener('click', submitAnalyseRequest);
 
   // Review screen
   appEl.querySelectorAll('[data-filter]').forEach((btn) => {
