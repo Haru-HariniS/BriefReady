@@ -18,6 +18,7 @@ const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 export function createApp({ db, aiService = createGeminiService() }) {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
