@@ -25,8 +25,8 @@ Result: **7 passed (7)** in `tests/briefready.test.js`
 5. **Overdue updates** — Passed
    - `nextUpdateDate` defaults to `+6` days.
    - Past `nextUpdateDate` sets `isOverdue: true` (unless stage is `'Delivered'`).
-6. **Protected builder editing & view-only client access** — Passed
-   - Unauthenticated requests to `/api/projects` return `401`.
+6. **Direct builder access & view-only client access** — Passed
+   - `GET /api/projects` returns `200` directly without a passcode gate.
    - `GET /api/client/:clientToken` returns only progress fields (no original request, brief, or analysis).
    - `POST` to `/api/client/:clientToken` returns `405`.
    - `DELETE /api/projects/:id` removes the project.

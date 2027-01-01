@@ -17,7 +17,7 @@ import {
 
 const state = {
   view: 'landing',
-  unlocked: false,
+  unlocked: true,
   geminiConfigured: true,
   projects: [],
   currentProject: null,
@@ -35,53 +35,9 @@ const state = {
 
 const appEl = document.getElementById('app');
 const bgCanvas = document.getElementById('bg');
-const authModal = document.getElementById('auth-modal');
-const authForm = document.getElementById('auth-form');
-const authPasscodeInput = document.getElementById('auth-passcode');
-const authErrorEl = document.getElementById('auth-error');
-
-let pendingAuthAction = null;
-
-function openAuthModal(onSuccess = null) {
-  pendingAuthAction = onSuccess;
-  authErrorEl.hidden = true;
-  authPasscodeInput.value = '';
-  authModal.hidden = false;
-  authPasscodeInput.focus();
-}
-
-function closeAuthModal() {
-  authModal.hidden = true;
-  pendingAuthAction = null;
-}
-
-document.getElementById('auth-modal-close').addEventListener('click', closeAuthModal);
-document.getElementById('auth-cancel').addEventListener('click', closeAuthModal);
-authForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  authErrorEl.hidden = true;
-  try {
-    await api.unlock(authPasscodeInput.value);
-    state.unlocked = true;
-    closeAuthModal();
-    await loadProjects();
-    if (pendingAuthAction) {
-      const fn = pendingAuthAction;
-      pendingAuthAction = null;
-      await fn();
-    }
-    render();
-  } catch (err) {
-    authErrorEl.textContent = err.message;
-    authErrorEl.hidden = false;
-  }
-});
 
 async function ensureUnlocked(action) {
-  if (state.unlocked) {
-    return action();
-  }
-  openAuthModal(action);
+  return action();
 }
 
 async function loadProjects() {

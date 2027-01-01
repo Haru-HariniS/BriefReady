@@ -54,17 +54,8 @@ export function verifyBuilderPasscode(input) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export function requireBuilderAuth(db) {
-  return (req, res, next) => {
-    const token = extractBuilderToken(req);
-    if (!isValidBuilderSession(db, token)) {
-      return res.status(401).json({
-        error: 'Builder authentication required.',
-      });
-    }
-    req.builderToken = token;
-    return next();
-  };
+export function requireBuilderAuth() {
+  return (req, res, next) => next();
 }
 
 export const BUILDER_COOKIE_NAME = COOKIE_NAME;

@@ -274,9 +274,9 @@ describe('BriefReady API & Core Logic', () => {
     expect(computeIsOverdue({ stage: 'Delivered', nextUpdateDate: pastDate })).toBe(false);
   });
 
-  it('enforces protected builder editing and view-only client progress access', async () => {
-    const unauthRes = await request(app).get('/api/projects');
-    expect(unauthRes.status).toBe(401);
+  it('allows direct builder access and enforces view-only client progress access', async () => {
+    const directRes = await request(app).get('/api/projects');
+    expect(directRes.status).toBe(200);
 
     const createRes = await request(app)
       .post('/api/projects')

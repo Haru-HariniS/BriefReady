@@ -37,9 +37,6 @@ export function renderHeader(state) {
             <a href="#progress" data-nav="progress" class="text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Progress</a>
           </nav>
           <div class="flex items-center gap-gutter-sm">
-            <button type="button" id="btn-auth-pill" class="rounded-full bg-surface-container-high border border-outline-variant px-3 py-1.5 text-label-md text-on-surface-variant hover:text-on-surface">
-              ${unlocked ? 'Builder Unlocked' : 'Unlock Builder'}
-            </button>
             <button type="button" data-nav="paste" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 text-label-lg hover:opacity-90">
               <span>Start Brief</span>
             </button>
@@ -84,9 +81,6 @@ export function renderHeader(state) {
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-          <button type="button" id="btn-auth-pill" class="rounded-full bg-surface-container-high border border-outline-variant px-3 py-1.5 text-label-md text-on-surface-variant hover:text-on-surface">
-            ${unlocked ? 'Unlocked' : 'Unlock'}
-          </button>
           ${
             currentProject
               ? `<a href="/p/${encodeURIComponent(currentProject.clientToken)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-1.5 text-label-md hover:bg-surface-container-highest">Client View</a>`
