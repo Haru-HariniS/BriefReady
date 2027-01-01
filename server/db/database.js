@@ -11,6 +11,8 @@ const SCHEMA_STATEMENTS = [
     name TEXT NOT NULL,
     original_request TEXT NOT NULL,
     client_token TEXT UNIQUE NOT NULL,
+    visitor_id TEXT,
+    request_id TEXT,
     analysis_json TEXT NOT NULL,
     brief_json TEXT NOT NULL,
     pending_reply_json TEXT,
@@ -22,6 +24,11 @@ const SCHEMA_STATEMENTS = [
     token TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
   )`,
+];
+
+const MIGRATION_STATEMENTS = [
+  'ALTER TABLE projects ADD COLUMN visitor_id TEXT',
+  'ALTER TABLE projects ADD COLUMN request_id TEXT',
 ];
 
 function wrapLocalDb(rawDb) {
@@ -77,6 +84,13 @@ export async function initDatabase(rawPath = process.env.DATABASE_PATH || './dat
     for (const stmt of SCHEMA_STATEMENTS) {
       await client.execute(stmt);
     }
+    for (const mig of MIGRATION_STATEMENTS) {
+      try {
+        await client.execute(mig);
+      } catch {
+        // Column already exists
+      }
+    }
     return db;
   }
 
@@ -101,6 +115,13 @@ export async function initDatabase(rawPath = process.env.DATABASE_PATH || './dat
 
   for (const stmt of SCHEMA_STATEMENTS) {
     rawDb.exec(stmt);
+  }
+  for (const mig of MIGRATION_STATEMENTS) {
+    try {
+      rawDb.exec(mig);
+    } catch {
+      // Column already exists
+    }
   }
 
   return wrapLocalDb(rawDb);

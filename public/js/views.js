@@ -148,11 +148,33 @@ export function renderHeader(state) {
 }
 
 export function renderLanding(state) {
-  const { projects, unlocked } = state;
-  const projectsHtml =
-    unlocked && projects.length > 0
+  const { projects, unlocked, projectsLoading } = state;
+  const projectsHtml = unlocked
+    ? projectsLoading
       ? `
-      <section id="saved-briefs" class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-lg">
+      <section id="saved-briefs" class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-md sm:px-gutter-lg">
+        <div class="max-w-6xl mx-auto flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-on-surface">Your Saved Briefs</h2>
+            <span class="text-label-md text-on-surface-variant font-mono">Loading...</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            ${[0, 1]
+              .map(
+                () => `
+              <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-3 animate-pulse">
+                <div class="h-5 w-2/3 bg-surface-container-highest rounded"></div>
+                <div class="h-4 w-1/2 bg-surface-container-highest rounded"></div>
+                <div class="h-8 w-24 bg-surface-container-highest rounded-full mt-2"></div>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>`
+      : projects.length > 0
+      ? `
+      <section id="saved-briefs" class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-md sm:px-gutter-lg">
         <div class="max-w-6xl mx-auto flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between">
             <h2 class="font-headline text-headline-sm text-on-surface">Your Saved Briefs</h2>
@@ -180,7 +202,8 @@ export function renderLanding(state) {
           </div>
         </div>
       </section>`
-      : '';
+      : ''
+    : '';
 
   return `
     <main class="flex-1">

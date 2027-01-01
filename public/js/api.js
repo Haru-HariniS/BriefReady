@@ -7,12 +7,34 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+let fallbackVisitorId = null;
+
+export function getVisitorId() {
+  try {
+    let id = localStorage.getItem('briefready_visitor_id');
+    if (!id) {
+      id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `v-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem('briefready_visitor_id', id);
+    }
+    return id;
+  } catch {
+    if (!fallbackVisitorId) {
+      fallbackVisitorId = `v-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+    return fallbackVisitorId;
+  }
+}
+
 async function request(url, options = {}) {
   const res = await fetch(url, {
     credentials: 'same-origin',
     cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
+      'X-Visitor-Id': getVisitorId(),
       ...(options.headers || {}),
     },
     ...options,
@@ -38,10 +60,11 @@ export const api = {
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
   listProjects: () => request('/api/projects'),
-  createProject: (requestText) =>
+  createProject: (requestText, requestId) =>
     request('/api/projects', {
       method: 'POST',
-      body: JSON.stringify({ requestText }),
+      headers: requestId ? { 'Idempotency-Key': requestId } : {},
+      body: JSON.stringify({ requestText, requestId }),
     }),
   getProject: (id) => request(`/api/projects/${encodeURIComponent(id)}`),
   deleteProject: (id) =>

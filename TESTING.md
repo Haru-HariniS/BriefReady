@@ -6,7 +6,7 @@ Gemini API calls are mocked via dependency injection (`createApp({ db, aiService
 ## Automated Test Results
 
 Command: `npm test` (`vitest run`)
-Result: **8 passed (8)** in `tests/briefready.test.js`
+Result: **9 passed (9)** in `tests/briefready.test.js`
 
 ### Covered Cases
 1. **Real and invented quotes (Quote-Lock)** — Passed
@@ -36,3 +36,6 @@ Result: **8 passed (8)** in `tests/briefready.test.js`
 8. **Immediate brief sync on item edit/accept & vague/contradictory detection** — Passed
    - Accepting/editing items in Review immediately updates `brief.confirmedFeatures`, `brief.summary`, and `brief.deliverablesChecklist`.
    - Vague & contradictory requests populate `vagueTerms`, `warnings`, and `blockerCount`.
+9. **Per-visitor isolation & duplicate prevention** — Passed
+   - Each visitor (`X-Visitor-Id`) sees only their own projects and cannot access another visitor's project (`404`).
+   - Rapid duplicate `POST /api/projects` with the same `requestId` or identical text within 15s returns the existing project (`deduplicated: true`) without creating duplicates.

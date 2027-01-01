@@ -31,9 +31,13 @@ const state = {
   questionTab: 'whatsapp',
   replyDecisions: {},
   loading: false,
+  projectsLoading: false,
   errorMessage: '',
   showWalkthrough: true,
 };
+
+let isCreatingProject = false;
+let pendingRequestId = null;
 
 const appEl = document.getElementById('app');
 const bgCanvas = document.getElementById('bg');
@@ -45,17 +49,17 @@ async function ensureUnlocked(action) {
 async function loadProjects() {
   if (!state.unlocked) {
     state.projects = [];
+    state.projectsLoading = false;
     return;
   }
+  state.projectsLoading = true;
   try {
     const data = await api.listProjects();
     state.projects = data.projects || [];
-    if (!state.currentProject && state.projects.length > 0) {
-      const full = await api.getProject(state.projects[0].id);
-      state.currentProject = full.project;
-    }
   } catch {
     state.projects = [];
+  } finally {
+    state.projectsLoading = false;
   }
 }
 
@@ -213,6 +217,7 @@ function bindViewEvents() {
   if (reqTextarea) {
     reqTextarea.addEventListener('input', () => {
       state.draftRequest = reqTextarea.value;
+      pendingRequestId = null;
       if (charCount) charCount.textContent = `${state.draftRequest.length} / 20000`;
     });
   }
@@ -221,6 +226,7 @@ function bindViewEvents() {
       const sample = SAMPLE_REQUESTS.find((s) => s.id === btn.dataset.sampleId);
       if (sample) {
         state.draftRequest = sample.text;
+        pendingRequestId = null;
         render();
       }
     });
@@ -228,6 +234,7 @@ function bindViewEvents() {
   document.getElementById('btn-clear-request')?.addEventListener('click', () => {
     state.draftRequest = '';
     state.errorMessage = '';
+    pendingRequestId = null;
     render();
   });
   document.getElementById('btn-clear-error')?.addEventListener('click', () => {
@@ -235,26 +242,37 @@ function bindViewEvents() {
     render();
   });
   document.getElementById('btn-analyse-request')?.addEventListener('click', async () => {
+    if (isCreatingProject || state.loading) return;
     const text = (reqTextarea?.value || state.draftRequest).trim();
     if (!text) {
       state.errorMessage = 'Please paste a client request before analysing.';
       render();
       return;
     }
+    isCreatingProject = true;
+    if (!pendingRequestId) {
+      pendingRequestId =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
     await ensureUnlocked(async () => {
       state.loading = true;
       state.errorMessage = '';
       render();
       try {
-        const res = await api.createProject(text);
+        const res = await api.createProject(text, pendingRequestId);
         state.currentProject = res.project;
         state.loading = false;
+        pendingRequestId = null;
         await loadProjects();
         navigate('review');
       } catch (err) {
         state.loading = false;
         state.errorMessage = err.message;
         render();
+      } finally {
+        isCreatingProject = false;
       }
     });
   });
@@ -586,18 +604,34 @@ async function init() {
     return;
   }
 
+  // Render landing immediately without waiting for network requests
+  if (window.location.hash === '#paste') {
+    state.view = 'paste';
+  }
+  state.projectsLoading = true;
+  render();
+
   try {
     const [health, auth] = await Promise.all([api.health(), api.authStatus()]);
     state.geminiConfigured = health.geminiConfigured;
     state.unlocked = auth.unlocked;
-    if (state.unlocked) {
-      await loadProjects();
-    }
   } catch {
     // Ignore transient startup check errors
   }
 
-  render();
+  if (state.unlocked) {
+    await loadProjects();
+  } else {
+    state.projectsLoading = false;
+  }
+
+  // Only re-render if still on landing/paste so we don't disrupt user typing
+  if (state.view === 'landing') {
+    render();
+  } else if (state.view === 'paste') {
+    const badge = document.querySelector('#saved-briefs');
+    if (badge) render();
+  }
 }
 
 init();

@@ -30,6 +30,11 @@ export function createApp({ db, aiService = createGeminiService() }) {
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const headerVisitor = req.headers['x-visitor-id'];
+    req.visitorId =
+      typeof headerVisitor === 'string' && headerVisitor.trim()
+        ? headerVisitor.trim().slice(0, 128)
+        : 'api-default';
     next();
   });
   app.use('/api', createApiLimiter());

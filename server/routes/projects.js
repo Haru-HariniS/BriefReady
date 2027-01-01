@@ -127,9 +127,17 @@ export function createProjectsRouter({ db, aiService }) {
   // All builder routes below require authentication
   router.use('/projects', builderAuth);
 
+  async function getOwnedProject(id, visitorId) {
+    const row = await db.get('SELECT * FROM projects WHERE id = ?', [id]);
+    if (!row) return null;
+    if (row.visitor_id && row.visitor_id !== visitorId) return null;
+    return row;
+  }
+
   router.get('/projects', async (req, res) => {
     const rows = await db.all(
-      'SELECT id, name, client_token, analysis_json, progress_json, created_at, updated_at FROM projects ORDER BY updated_at DESC'
+      'SELECT id, name, client_token, analysis_json, progress_json, created_at, updated_at FROM projects WHERE visitor_id = ? ORDER BY updated_at DESC',
+      [req.visitorId]
     );
 
     const list = rows.map((r) => {
@@ -159,6 +167,32 @@ export function createProjectsRouter({ db, aiService }) {
       return res.status(400).json({ error: `Request text must be ${MAX_TEXT_LENGTH} characters or fewer.` });
     }
 
+    const requestId =
+      typeof req.body?.requestId === 'string' && req.body.requestId.trim()
+        ? req.body.requestId.trim().slice(0, 128)
+        : typeof req.headers['idempotency-key'] === 'string' && req.headers['idempotency-key'].trim()
+        ? req.headers['idempotency-key'].trim().slice(0, 128)
+        : null;
+
+    if (requestId) {
+      const existingByReqId = await db.get(
+        'SELECT * FROM projects WHERE visitor_id = ? AND request_id = ?',
+        [req.visitorId, requestId]
+      );
+      if (existingByReqId) {
+        return res.status(200).json({ project: hydrateProject(existingByReqId), deduplicated: true });
+      }
+    }
+
+    const recentCutoff = new Date(Date.now() - 15000).toISOString();
+    const recentSame = await db.get(
+      'SELECT * FROM projects WHERE visitor_id = ? AND original_request = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1',
+      [req.visitorId, rawText, recentCutoff]
+    );
+    if (recentSame) {
+      return res.status(200).json({ project: hydrateProject(recentSame), deduplicated: true });
+    }
+
     try {
       const aiResult = await aiService.analyseRequest(rawText);
       const verified = verifyAnalysisQuotes(aiResult, rawText);
@@ -186,13 +220,15 @@ export function createProjectsRouter({ db, aiService }) {
       };
 
       await db.run(
-        `INSERT INTO projects (id, name, original_request, client_token, analysis_json, brief_json, pending_reply_json, progress_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
+        `INSERT INTO projects (id, name, original_request, client_token, visitor_id, request_id, analysis_json, brief_json, pending_reply_json, progress_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
         [
           id,
           guarded.projectName,
           rawText,
           clientToken,
+          req.visitorId,
+          requestId,
           JSON.stringify(guarded),
           JSON.stringify(brief),
           JSON.stringify(progress),
@@ -212,21 +248,22 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   router.get('/projects/:id', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
     return res.json({ project: hydrateProject(row) });
   });
 
   router.delete('/projects/:id', async (req, res) => {
-    const result = await db.run('DELETE FROM projects WHERE id = ?', [req.params.id]);
-    if (result.changes === 0) {
+    const row = await getOwnedProject(req.params.id, req.visitorId);
+    if (!row) {
       return res.status(404).json({ error: 'Project not found.' });
     }
+    await db.run('DELETE FROM projects WHERE id = ?', [row.id]);
     return res.json({ deleted: true, id: req.params.id });
   });
 
   router.patch('/projects/:id/items/:itemId', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const analysis = JSON.parse(row.analysis_json);
@@ -278,7 +315,7 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   router.post('/projects/:id/items', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const { category, title, note } = req.body || {};
@@ -317,7 +354,7 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   router.post('/projects/:id/fog/:fogId/clear', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
@@ -348,7 +385,7 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   router.patch('/projects/:id/warnings/:warningId', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const analysis = JSON.parse(row.analysis_json);
@@ -373,7 +410,7 @@ export function createProjectsRouter({ db, aiService }) {
   });
 
   router.patch('/projects/:id/brief', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const brief = JSON.parse(row.brief_json);
@@ -432,7 +469,7 @@ export function createProjectsRouter({ db, aiService }) {
 
   // Reply Loop Step 1: analyse reply and store pending diff WITHOUT changing brief/analysis
   router.post('/projects/:id/reply', aiLimiter, async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const replyText = typeof req.body?.replyText === 'string' ? req.body.replyText.trim() : '';
@@ -484,7 +521,7 @@ export function createProjectsRouter({ db, aiService }) {
 
   // Reply Loop Step 2: apply only builder-approved changes
   router.post('/projects/:id/reply/apply', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     if (!row.pending_reply_json) {
@@ -555,7 +592,7 @@ export function createProjectsRouter({ db, aiService }) {
 
   // Builder progress update
   router.patch('/projects/:id/progress', async (req, res) => {
-    const row = await db.get('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    const row = await getOwnedProject(req.params.id, req.visitorId);
     if (!row) return res.status(404).json({ error: 'Project not found.' });
 
     const current = JSON.parse(row.progress_json);

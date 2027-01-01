@@ -362,4 +362,32 @@ describe('BriefReady API & Core Logic', () => {
     expect(editRes.status).toBe(200);
     expect(editRes.body.project.brief.deliverablesChecklist.some((d) => d.label === 'Custom Bakery Web App')).toBe(true);
   });
+
+  it('isolates projects per visitor and prevents duplicate projects on double-click', async () => {
+    const reqId = 'double-click-key-1';
+    const first = await request(app)
+      .post('/api/projects')
+      .set('X-Visitor-Id', 'visitor-a')
+      .send({ requestText: SAMPLE_TEXT, requestId: reqId });
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
+      .post('/api/projects')
+      .set('X-Visitor-Id', 'visitor-a')
+      .send({ requestText: SAMPLE_TEXT, requestId: reqId });
+    expect(second.status).toBe(200);
+    expect(second.body.deduplicated).toBe(true);
+    expect(second.body.project.id).toBe(first.body.project.id);
+
+    const listA = await request(app).get('/api/projects').set('X-Visitor-Id', 'visitor-a');
+    expect(listA.body.projects).toHaveLength(1);
+
+    const listB = await request(app).get('/api/projects').set('X-Visitor-Id', 'visitor-b');
+    expect(listB.body.projects).toHaveLength(0);
+
+    const crossGet = await request(app)
+      .get(`/api/projects/${first.body.project.id}`)
+      .set('X-Visitor-Id', 'visitor-b');
+    expect(crossGet.status).toBe(404);
+  });
 });
