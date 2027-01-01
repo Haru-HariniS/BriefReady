@@ -28,6 +28,17 @@ export const SAMPLE_REQUESTS = [
 
 const STAGES = ['Brief approved', 'Design', 'Build', 'Testing', 'Delivered'];
 
+const BRAND_LOGO_SVG = `<svg class="w-7 h-7 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="br-ring" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB689"/>
+      <stop offset="100%" stop-color="#FF8C37"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="22" fill="#0D0F16" stroke="url(#br-ring)" stroke-width="4.5"/>
+  <path d="M23 32.5L29 38.5L42 25.5" stroke="#FFB689" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 export function renderHeader(state) {
   const { view, unlocked, currentProject } = state;
   if (view === 'client-progress') {
@@ -35,7 +46,7 @@ export function renderHeader(state) {
       <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
         <div class="max-w-5xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
           <div class="inline-flex items-center gap-2.5 text-on-surface">
-            <span class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+            ${BRAND_LOGO_SVG}
             <span class="font-headline text-title-md">BriefReady</span>
           </div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high border border-outline-variant px-3 py-1 text-label-sm text-on-surface-variant">
@@ -51,7 +62,7 @@ export function renderHeader(state) {
       <header class="relative z-20 w-full border-b border-outline-variant/60 bg-surface/90">
         <div class="max-w-6xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
           <a href="#landing" class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-1">
-            <span class="w-6 h-6 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+            ${BRAND_LOGO_SVG}
             <span class="font-headline text-title-md tracking-tight">BriefReady</span>
           </a>
           <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
@@ -95,7 +106,7 @@ export function renderHeader(state) {
     <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
       <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
         <button type="button" data-nav="landing" class="inline-flex items-center gap-2.5 text-on-surface rounded-full px-1">
-          <span class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-primary-container inline-block" aria-hidden="true"></span>
+          ${BRAND_LOGO_SVG}
           <span class="font-headline text-title-md">BriefReady</span>
         </button>
 
