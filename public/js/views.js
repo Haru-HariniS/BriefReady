@@ -40,7 +40,7 @@ const BRAND_LOGO_SVG = `<svg class="w-7 h-7 shrink-0" viewBox="0 0 64 64" fill="
 </svg>`;
 
 export function renderHeader(state) {
-  const { view, unlocked, currentProject } = state;
+  const { view, unlocked, currentProject, projects = [] } = state;
   if (view === 'client-progress') {
     return `
       <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
@@ -71,6 +71,11 @@ export function renderHeader(state) {
             <a href="#progress" data-nav="progress" class="text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Progress</a>
           </nav>
           <div class="flex items-center gap-gutter-sm">
+            ${
+              projects.length > 0
+                ? `<a href="#saved-briefs" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-2 text-label-md hover:border-primary/60">Saved Briefs (${projects.length})</a>`
+                : ''
+            }
             <button type="button" data-nav="paste" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 text-label-lg hover:opacity-90">
               <span>Start Brief</span>
             </button>
@@ -116,6 +121,20 @@ export function renderHeader(state) {
 
         <div class="flex items-center gap-gutter-sm">
           ${
+            state.projects.length > 0
+              ? `<select id="project-switcher" aria-label="Switch saved brief" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-3 py-1.5 text-label-md max-w-[180px] focus:border-primary focus:outline-none">
+                  ${state.projects
+                    .map(
+                      (p) =>
+                        `<option value="${escapeHtml(p.id)}" ${
+                          currentProject?.id === p.id ? 'selected' : ''
+                        }>${escapeHtml(p.name)}</option>`
+                    )
+                    .join('')}
+                </select>`
+              : ''
+          }
+          ${
             currentProject
               ? `<a href="/p/${encodeURIComponent(currentProject.clientToken)}" class="rounded-full bg-surface-container-high text-on-surface border border-outline-variant px-4 py-1.5 text-label-md hover:bg-surface-container-highest">Client View</a>`
               : ''
@@ -130,7 +149,7 @@ export function renderLanding(state) {
   const projectsHtml =
     unlocked && projects.length > 0
       ? `
-      <section class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-lg">
+      <section id="saved-briefs" class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-lg">
         <div class="max-w-6xl mx-auto flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between">
             <h2 class="font-headline text-headline-sm text-on-surface">Your Saved Briefs</h2>

@@ -28,6 +28,10 @@ export function createApp({ db, aiService = createGeminiService() }) {
   });
 
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    next();
+  });
   app.use('/api', createApiLimiter());
 
   app.get('/api/health', (req, res) => {

@@ -162,6 +162,15 @@ function bindViewEvents() {
     });
   }
 
+  // Workspace project switcher
+  document.getElementById('project-switcher')?.addEventListener('change', async (e) => {
+    const id = e.target.value;
+    if (!id) return;
+    const res = await api.getProject(id);
+    state.currentProject = res.project;
+    render();
+  });
+
   // Open / Delete saved project
   appEl.querySelectorAll('[data-open-project]').forEach((btn) => {
     btn.addEventListener('click', async () => {
