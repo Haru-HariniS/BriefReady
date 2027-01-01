@@ -218,6 +218,11 @@ function bindViewEvents() {
     reqTextarea.addEventListener('input', () => {
       state.draftRequest = reqTextarea.value;
       pendingRequestId = null;
+      if (state.errorMessage) {
+        state.errorMessage = '';
+        const errBanner = document.getElementById('paste-error-banner');
+        if (errBanner) errBanner.hidden = true;
+      }
       if (charCount) charCount.textContent = `${state.draftRequest.length} / 20000`;
     });
   }
@@ -226,6 +231,7 @@ function bindViewEvents() {
       const sample = SAMPLE_REQUESTS.find((s) => s.id === btn.dataset.sampleId);
       if (sample) {
         state.draftRequest = sample.text;
+        state.errorMessage = '';
         pendingRequestId = null;
         render();
       }
@@ -243,13 +249,15 @@ function bindViewEvents() {
   });
   async function submitAnalyseRequest() {
     if (isCreatingProject || state.loading) return;
-    const text = (reqTextarea?.value || state.draftRequest).trim();
+    const liveTextarea = document.getElementById('request-textarea');
+    const rawVal = liveTextarea ? liveTextarea.value : state.draftRequest;
+    const text = String(rawVal || '').trim();
     if (!text) {
       state.errorMessage = 'Please paste a client request before analysing.';
       render();
       return;
     }
-    state.draftRequest = reqTextarea?.value || state.draftRequest;
+    state.draftRequest = rawVal;
     isCreatingProject = true;
     if (!pendingRequestId) {
       pendingRequestId =
